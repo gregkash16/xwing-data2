@@ -23,6 +23,18 @@ on:
         description: "Override release date (YYYY-MM-DD); empty = detect from YASB"
         required: false
         type: string
+      max_changes:
+        description: "Max points/loadout changes plus new cards allowed (default 500)"
+        required: false
+        type: string
+      sha:
+        description: "Explicit YASB release commit SHA (manual fallback for opaque subjects)"
+        required: false
+        type: string
+      parent_sha:
+        description: "Parent SHA for explicit sha; required together with sha"
+        required: false
+        type: string
 
 concurrency:
   group: yasb-points-sync
@@ -50,6 +62,8 @@ jobs:
           ARGS="--meta /tmp/yasb_meta.json"
           if [ -n "${{ inputs.version }}" ]; then ARGS="$ARGS --version ${{ inputs.version }}"; fi
           if [ -n "${{ inputs.date }}" ]; then ARGS="$ARGS --date ${{ inputs.date }}"; fi
+          if [ -n "${{ inputs.max_changes }}" ]; then ARGS="$ARGS --max-changes ${{ inputs.max_changes }}"; fi
+          if [ -n "${{ inputs.sha }}" ]; then ARGS="$ARGS --sha ${{ inputs.sha }} --parent-sha ${{ inputs.parent_sha }}"; fi
           python3 scripts/sync_yasb_points.py $ARGS
 
       - name: Reconcile every pilot with the YASB release snapshot

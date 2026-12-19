@@ -23,8 +23,86 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from collections import defaultdict
+from collections import Counter, defaultdict
 
+# YASB uses a few slot names that differ from the xwing-data2 schema.
+PILOT_SLOT_ALIASES = {
+    "Force": "Force Power",
+    "Device": "Payload",
+}
+# YASB pseudo-slots that are not represented in xwing-data2 pilot cards; the
+# existing data repo omits them for the affected ships (e.g. M3-A, Clone Z-95).
+IGNORED_PILOT_SLOTS = {"HardpointShip", "VersatileShip"}
+UPGRADE_SLOT_ALIASES = {"Force": "Force Power"}
+
+ALLOWED_PILOT_SLOTS = {
+    "Astromech",
+    "Cannon",
+    "Cargo",
+    "Command",
+    "Configuration",
+    "Crew",
+    "Device",
+    "Force Power",
+    "Gunner",
+    "Hardpoint",
+    "Hyperdrive",
+    "Illicit",
+    "Missile",
+    "Modification",
+    "Payload",
+    "Sensor",
+    "Tactical Relay",
+    "Talent",
+    "Team",
+    "Tech",
+    "Title",
+    "Torpedo",
+    "Turret",
+}
+ALLOWED_UPGRADE_SLOTS = {
+    "Astromech",
+    "Cannon",
+    "Cargo",
+    "Command",
+    "Configuration",
+    "Crew",
+    "Device",
+    "Force Power",
+    "Gunner",
+    "Hardpoint",
+    "Hyperdrive",
+    "Illicit",
+    "Missile",
+    "Modification",
+    "Sensor",
+    "Tactical Relay",
+    "Talent",
+    "Team",
+    "Tech",
+    "Title",
+    "Torpedo",
+    "Turret",
+}
+ALLOWED_KEYWORDS = {
+    "A-wing",
+    "B-wing",
+    "Bounty Hunter",
+    "Clone",
+    "Dark Side",
+    "Droid",
+    "Freighter",
+    "Jedi",
+    "Light Side",
+    "Mandalorian",
+    "Partisan",
+    "Sith",
+    "Spectre",
+    "TIE",
+    "X-wing",
+    "Y-wing",
+    "YT-1300",
+}
 # ``name: "..."`` or ``name: '...'``; nicknames are written as '"Klick"' in
 # cards-common.coffee, so a split on ``name: "`` alone drops those cards.
 _NAME_LINE = re.compile(r"\n\s*name:\s*(?:\"([^\"]*)\"|'([^']*)')")
@@ -67,14 +145,37 @@ def _iter_name_blocks(text: str):
         yield name, text[match.end():end]
 
 
+def _extract_quoted_list(block: str, field: str) -> list[str]:
+    match = re.search(
+        rf"^\s*{field}:\s*\[(.*?)\]", block, re.MULTILINE | re.DOTALL
+    )
+    if not match:
+        return []
+    return [
+        double or single
+        for double, single in re.findall(
+            r'"([^"]*)"|\'([^\']*)\'', match.group(1)
+        )
+    ]
+
+
+def canonicalize(value: str | None) -> str:
+    """Mirror YASB's ``String::canonicalize`` for XWS id generation."""
+    return re.sub(r"[^a-z0-9]", "", str(value or "").lower())
+
+
 def parse_yasb(text: str) -> list[dict]:
-    """Parse every pilot/upgrade block from ``cards-common.coffee``."""
+    """Parse every pilot/upgrade card block from ``cards-common.coffee``."""
     entries: list[dict] = []
     for name, block in _iter_name_blocks(text):
-        points_match = re.search(r"^\s*points:\s*(\d+)", block, re.MULTILINE)
-        if not points_match:
+        # _iter_name_blocks spans until the next named card, so trim at this
+        # card's own closing brace before checking skip:true (unnamed removed
+        # placeholders follow named cards and would otherwise hide them).
+        block = block.split("}", 1)[0]
+        if re.search(r"^\s*skip:\s*true\b", block, re.MULTILINE):
             continue
 
+        points_match = re.search(r"^\s*points:\s*(\d+)", block, re.MULTILINE)
         loadout_match = re.search(r"^\s*loadout:\s*(\d+)", block, re.MULTILINE)
         ship_match = re.search(r'^\s*ship:\s*"([^"]+)"', block, re.MULTILINE)
         faction_match = re.search(r'^\s*faction:\s*"([^"]+)"', block, re.MULTILINE)
@@ -84,10 +185,23 @@ def parse_yasb(text: str) -> list[dict]:
             block,
             re.MULTILINE,
         )
-        skill_match = re.search(r"^\s*skill:\s*\d+", block, re.MULTILINE)
+        skill_match = re.search(r"^\s*skill:\s*(\d+)", block, re.MULTILINE)
+
+        # Condition/other blocks carry only a name and id. Real card blocks
+        # have points or, for standardized upgrades, at least a slot.
+        if not (points_match or slot_match or ship_match or skill_match):
+            continue
 
         kind = "upgrade" if slot_match and not skill_match else "pilot"
         base_name, suffix = split_variant(name)
+        id_match = re.search(r"^\s*id:\s*(\d+)", block, re.MULTILINE)
+        unique_match = re.search(r"^\s*unique:\s*true\b", block, re.MULTILINE)
+        standard_match = re.search(r"^\s*standard:\s*true\b", block, re.MULTILINE)
+        force_match = re.search(r"^\s*force:\s*(\d+)", block, re.MULTILINE)
+        charge_match = re.search(r"^\s*charge:\s*(\d+)", block, re.MULTILINE)
+        recurring_match = re.search(
+            r"^\s*recurring:\s*(true|\d+)\b", block, re.MULTILINE
+        )
         entries.append(
             {
                 "name": name,
@@ -103,8 +217,29 @@ def parse_yasb(text: str) -> list[dict]:
                     else ""
                 ),
                 "kind": kind,
-                "points": int(points_match.group(1)),
+                "points": int(points_match.group(1)) if points_match else None,
                 "loadout": int(loadout_match.group(1)) if loadout_match else None,
+                "id": int(id_match.group(1)) if id_match else None,
+                "unique": bool(unique_match),
+                "standard": bool(standard_match),
+                "skill": int(skill_match.group(1)) if skill_match else None,
+                "slots": _extract_quoted_list(block, "slots"),
+                "keywords": _extract_quoted_list(block, "keyword"),
+                "also_occupies_upgrades": _extract_quoted_list(
+                    block, "also_occupies_upgrades"
+                ),
+                "force": int(force_match.group(1)) if force_match else None,
+                "charge": int(charge_match.group(1)) if charge_match else None,
+                "recurring": bool(
+                    recurring_match
+                    and (
+                        recurring_match.group(1) == "true"
+                        or int(recurring_match.group(1)) != 0
+                    )
+                ),
+                "standard_loadout": bool(
+                    re.search(r"^\s*(?:upgrades|chassis):", block, re.MULTILINE)
+                ),
             }
         )
     return entries
@@ -123,22 +258,255 @@ def entry_identity(entry: dict) -> str:
 
 
 def release_diff(old_text: str, new_text: str) -> list[dict]:
-    """Card entries whose points/loadout changed between two YASB commits."""
+    """Points/loadout changes and brand-new cards between two YASB commits.
+
+    Each returned entry has ``change_type`` set to ``"updated"`` or
+    ``"added"`` so callers can update existing cards and add genuinely new
+    ones without silently dropping additions.
+    """
     old_entries = {entry_identity(entry): entry for entry in parse_yasb(old_text)}
     new_entries = parse_yasb(new_text)
     changes: list[dict] = []
     for entry in new_entries:
         previous = old_entries.get(entry_identity(entry))
         if not previous:
+            item = dict(entry)
+            item["change_type"] = "added"
+            changes.append(item)
             continue
-        if previous["points"] != entry["points"]:
-            changes.append(entry)
-        elif (
-            entry["loadout"] is not None
-            and previous["loadout"] != entry["loadout"]
-        ):
-            changes.append(entry)
+        if previous["points"] != entry["points"] or previous["loadout"] != entry["loadout"]:
+            item = dict(entry)
+            item["change_type"] = "updated"
+            item["previous_points"] = previous["points"]
+            item["previous_loadout"] = previous["loadout"]
+            changes.append(item)
     return changes
+
+
+def release_removals(old_text: str, new_text: str) -> list[dict]:
+    """Entries present in the old YASB snapshot but missing from the new one."""
+    old_entries = {entry_identity(entry): entry for entry in parse_yasb(old_text)}
+    new_identities = {entry_identity(entry) for entry in parse_yasb(new_text)}
+    return [
+        dict(entry)
+        for identity, entry in old_entries.items()
+        if identity not in new_identities
+    ]
+
+
+def canonical_xws(entry: dict) -> str:
+    """Derive the stable canonical XWS id YASB itself would serialize."""
+    name = entry.get("name") or ""
+    base = canonicalize(name.split("(")[0])
+    addon = re.sub(r"[^a-z0-9-]", "", (entry.get("xwsaddon") or "").lower())
+    if addon:
+        return f"{base}-{addon}"
+    if entry.get("suffix"):
+        suffix_source = (
+            entry.get("ship") if entry.get("kind") == "pilot" else entry.get("slot")
+        )
+        suffix = canonicalize(suffix_source or "")
+        if suffix:
+            return f"{base}-{suffix}"
+    return base
+
+
+def map_pilot_slot(slot: str) -> str | None:
+    if slot in IGNORED_PILOT_SLOTS:
+        return ""
+    mapped = PILOT_SLOT_ALIASES.get(slot, slot)
+    return mapped if mapped in ALLOWED_PILOT_SLOTS else None
+
+
+def map_upgrade_slot(slot: str) -> str | None:
+    mapped = UPGRADE_SLOT_ALIASES.get(slot, slot)
+    return mapped if mapped in ALLOWED_UPGRADE_SLOTS else None
+
+
+def _convention_flags(existing_cards: list[dict], fallback: tuple[bool, bool, bool]):
+    counts = Counter(
+        (
+            bool(card.get("standard")),
+            bool(card.get("extended")),
+            bool(card.get("epic")),
+        )
+        for card in existing_cards
+        if isinstance(card, dict)
+    )
+    if not counts:
+        return fallback
+    max_count = max(counts.values())
+    tied = [flags for flags, count in counts.items() if count == max_count]
+    if fallback in tied:
+        return fallback
+    return sorted(tied)[0]
+
+
+def build_pilot_card(entry: dict, ship_data: dict) -> tuple[dict | None, str | None]:
+    """Build a schema-valid xwing-data2 pilot from a new YASB entry."""
+    name = entry.get("root_name") or entry.get("base_name") or entry.get("name") or ""
+    if not name:
+        return None, "missing name"
+    xws = canonical_xws(entry)
+    if not re.fullmatch(r"[a-z0-9-]+", xws or ""):
+        return None, f"cannot derive a valid xws id (got {xws!r})"
+
+    pilot_id = entry.get("id")
+    if type(pilot_id) is not int or pilot_id < 0:
+        return None, "missing or invalid pilot id"
+    points = entry.get("points")
+    if type(points) is not int or points < 0:
+        return None, "missing or invalid points"
+    skill = entry.get("skill")
+    if type(skill) is not int or not 0 <= skill <= 8:
+        return None, "missing or invalid skill/initiative"
+
+    raw_slots = entry.get("slots") or []
+    if not raw_slots:
+        if entry.get("standard_loadout"):
+            return (
+                None,
+                "standard-loadout pilot requires manual standardLoadout upgrade mapping (no slots)",
+            )
+        return None, "missing slots"
+    loadout = entry.get("loadout")
+    if type(loadout) is not int or loadout < 0:
+        return None, "missing or invalid loadout"
+
+    slots: list[str] = []
+    for raw_slot in raw_slots:
+        mapped = map_pilot_slot(raw_slot)
+        if mapped is None:
+            return None, f"unsupported pilot slot {raw_slot!r}"
+        if mapped:
+            slots.append(mapped)
+    if not slots:
+        return None, "no usable pilot slots after mapping"
+
+    default_flags = (False, False, True) if ship_data.get("size") == "Huge" else (True, True, True)
+    if entry.get("standard") is True:
+        standard, extended, epic = True, True, True
+    else:
+        standard, extended, epic = _convention_flags(
+            ship_data.get("pilots") or [], default_flags
+        )
+
+    keywords: list[str] = []
+    for keyword in entry.get("keywords") or []:
+        if keyword in ALLOWED_KEYWORDS and keyword not in keywords:
+            keywords.append(keyword)
+
+    card: dict = {
+        "id": pilot_id,
+        "name": name,
+        "initiative": skill,
+        "limited": 1 if entry.get("unique") else 0,
+        "cost": points,
+        "loadout": loadout,
+        "xws": xws,
+        "slots": slots,
+        "standard": standard,
+        "extended": extended,
+        "epic": epic,
+        "restricted": 0,
+    }
+    if keywords:
+        card["keywords"] = keywords
+
+    force = entry.get("force")
+    if force is not None:
+        if type(force) is not int or force < 0:
+            return None, "invalid force value"
+        force_data: dict = {"value": force, "recovers": 1}
+        sides: list[str] = []
+        if "Light Side" in keywords:
+            sides.append("light")
+        if "Dark Side" in keywords:
+            sides.append("dark")
+        if sides:
+            force_data["side"] = sides
+        card["force"] = force_data
+
+    charge = entry.get("charge")
+    if charge is not None:
+        if type(charge) is not int or charge < 0:
+            return None, "invalid charge value"
+        card["charges"] = {
+            "value": charge,
+            "recovers": 1 if entry.get("recurring") else 0,
+        }
+
+    return card, None
+
+
+def build_upgrade_card(
+    entry: dict, sibling_upgrades: list[dict]
+) -> tuple[dict | None, str | None]:
+    """Build a schema-valid xwing-data2 upgrade from a new YASB entry."""
+    name = entry.get("root_name") or entry.get("base_name") or entry.get("name") or ""
+    if not name:
+        return None, "missing name"
+    raw_slot = entry.get("slot") or ""
+    mapped_slot = map_upgrade_slot(raw_slot)
+    if not mapped_slot:
+        return None, f"unsupported upgrade slot {raw_slot!r}"
+    xws = canonical_xws(entry)
+    if not re.fullmatch(r"[a-z0-9-]+", xws or ""):
+        return None, f"cannot derive a valid xws id (got {xws!r})"
+
+    points = entry.get("points")
+    standard_loadout_only = False
+    if points is None:
+        if entry.get("standard") is True:
+            standard_loadout_only = True
+        else:
+            return None, "missing or invalid points"
+    elif type(points) is not int or points < 0:
+        return None, "missing or invalid points"
+
+    slots = [mapped_slot]
+    for extra in entry.get("also_occupies_upgrades") or []:
+        mapped_extra = map_upgrade_slot(extra)
+        if not mapped_extra:
+            return None, f"unsupported additional slot {extra!r}"
+        slots.append(mapped_extra)
+
+    if entry.get("standard") is True:
+        standard, extended, epic = True, True, True
+    else:
+        standard, extended, epic = _convention_flags(
+            sibling_upgrades, (True, True, True)
+        )
+
+    side: dict = {
+        "title": name,
+        "type": mapped_slot,
+        "slots": slots,
+    }
+    charge = entry.get("charge")
+    if charge is not None:
+        if type(charge) is not int or charge < 0:
+            return None, "invalid charge value"
+        side["charges"] = {
+            "value": charge,
+            "recovers": 1 if entry.get("recurring") else 0,
+        }
+
+    card: dict = {
+        "name": name,
+        "limited": 1 if entry.get("unique") else 0,
+        "xws": xws,
+        "sides": [side],
+        "standard": standard,
+        "extended": extended,
+        "epic": epic,
+        "restricted": 0,
+    }
+    if points is not None:
+        card["cost"] = {"value": points}
+    if standard_loadout_only:
+        card["standardLoadoutOnly"] = True
+    return card, None
 
 
 def _dedupe(entries: list[dict]) -> list[dict]:

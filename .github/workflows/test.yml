@@ -24,4 +24,4 @@ jobs:
       run: yarn run validate:tests --ci
     - name: Running YASB sync tests
       if: always()
-      run: python3 -m unittest tests.test_yasb_cards -v
+      run: python3 -m unittest tests.test_yasb_cards tests.test_sync_yasb_points -v
