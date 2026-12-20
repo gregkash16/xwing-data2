@@ -73,7 +73,8 @@
       "standard": true,
       "extended": true,
       "epic": true,
-      "restricted": 0
+      "restricted": 0,
+      "ability": "While you defend or perform an attack, if there is a friendly Droid ship at range 0-1 of the defender, that ship may suffer 1 [Hit]. If it does, you may add 1 [Hit] or 1 [Evade] result."
     },
     {
       "id": 759,
@@ -98,6 +99,11 @@
       "charges": {
         "value": 2,
         "recovers": 0
+      },
+      "ability": "Action: Spend 1 [Charge] and gain 1 stress token to choose an obstacle at range 0-3. Place 1 DRK-1 Probe Droid at range 1 of the chosen obstacle, without overlapping any objects.",
+      "shipAbility": {
+        "name": "Network Crash",
+        "text": "After you are destroyed, all friendly ships with Networked Calculations at range 0-2 gain 1 stress token."
       }
     },
     {
@@ -118,7 +124,8 @@
       "standard": true,
       "extended": true,
       "epic": true,
-      "restricted": 0
+      "restricted": 0,
+      "ability": "While you defend or perform an attack, if there are 2 or more friendly calculating ships at range 0-1 of you, you may roll 1 additional die. While you defend, if there are no friendly calculating ships in the attack arc, you cannot modify your dice."
     },
     {
       "id": 761,
@@ -136,7 +143,8 @@
       "standard": true,
       "extended": true,
       "epic": true,
-      "restricted": 0
+      "restricted": 0,
+      "ability": "Setup: After placing forces, choose up to 3 friendly Droid ships. Each chosen Droid ship is equipped with a 'Deadman's Switch' upgrade."
     },
     {
       "id": 762,
@@ -155,7 +163,8 @@
       "standard": true,
       "extended": true,
       "epic": true,
-      "restricted": 0
+      "restricted": 0,
+      "ability": "At the start of the Engagement Phase, you may choose an enemy ship at range 1-2 in your firing arc. That ship may transfer all its green tokens to you. If you don't gain any green tokens this way, you may coordinate."
     }
   ]
 }

@@ -1333,7 +1333,8 @@
         "type": "Modification",
         "slots": [
           "Modification"
-        ]
+        ],
+        "ability": "While you perform a primary attack at range 2-3, you may roll 1 additional die. If you do and the attack hits, the defender suffers 1 [Hit] damage, then cancel all dice results; if the attack misses, you may perform the same attack as a bonus attack against the same target."
       }
     ],
     "standard": true,
@@ -1342,6 +1343,13 @@
     "restricted": 0,
     "cost": {
       "value": 5
-    }
+    },
+    "restrictions": [
+      {
+        "ships": [
+          "btls8kwing"
+        ]
+      }
+    ]
   }
 ]

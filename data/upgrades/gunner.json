@@ -1284,7 +1284,8 @@
         "charges": {
           "value": 2,
           "recovers": 1
-        }
+        },
+        "ability": "While you perform a primary attack against a ship you have locked, you may spend 2 [Charge]. While you perform a primary attack, if all your [Charge] are inactive, before the Neutralize Results step, you may gain 1 strain token to cancel 1 [Evade] result."
       }
     ],
     "standard": true,
@@ -1293,7 +1294,15 @@
     "restricted": 0,
     "cost": {
       "value": 11
-    }
+    },
+    "restrictions": [
+      {
+        "factions": [
+          "galacticempire",
+          "galacticrepublic"
+        ]
+      }
+    ]
   },
   {
     "name": "Wrecker",
@@ -1305,7 +1314,8 @@
         "type": "Gunner",
         "slots": [
           "Gunner"
-        ]
+        ],
+        "ability": "After an enemy ship at range 0-1 defends, if it spent at least 1 green token and you are not strained, you may gain 1 strain token to assign that ship 1 strain token."
       }
     ],
     "standard": true,
@@ -1314,6 +1324,16 @@
     "restricted": 0,
     "cost": {
       "value": 3
-    }
+    },
+    "restrictions": [
+      {
+        "factions": [
+          "galacticrepublic"
+        ],
+        "keywords": [
+          "Bad Batch"
+        ]
+      }
+    ]
   }
 ]

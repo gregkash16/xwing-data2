@@ -1228,11 +1228,20 @@
     "xws": "powerdiverted-specialoperatives",
     "sides": [
       {
-        "title": "Power Diverted",
+        "title": "Power Diverted (Turrets)",
         "type": "Configuration",
         "slots": [
           "Configuration"
-        ]
+        ],
+        "ability": "While you have exactly 1 disarm token, you can still perform primary attacks at range 1.<br>After you gain a disarm token, you may flip this card."
+      },
+      {
+        "title": "Power Diverted (Ordinance)",
+        "type": "Configuration",
+        "slots": [
+          "Configuration"
+        ],
+        "ability": "While you have exactly 1 disarm token, you can still perform [Missile] and [Torpedo] attacks against enemies you have locked. If you do, you can only modify your dice by spending your lock.<br>After you gain a disarm token, you may flip this card."
       }
     ],
     "standard": true,
@@ -1241,7 +1250,14 @@
     "restricted": 0,
     "cost": {
       "value": 0
-    }
+    },
+    "restrictions": [
+      {
+        "ships": [
+          "btls8kwing"
+        ]
+      }
+    ]
   },
   {
     "name": "Defense-Assist MGK-300",
@@ -1253,7 +1269,8 @@
         "type": "Configuration",
         "slots": [
           "Configuration"
-        ]
+        ],
+        "ability": "While you defend, during the Neutralize Results step, if you are reinforced and the attacker is in the [Full Front Arc] or [Full Rear Arc] matching your reinforce token, you may change 1 of the attacker's [Critical Hit] results to a [Hit] result."
       }
     ],
     "standard": true,
@@ -1262,6 +1279,14 @@
     "restricted": 0,
     "cost": {
       "value": 5
-    }
+    },
+    "restrictions": [
+      {
+        "ships": [
+          "tierbheavy",
+          "firstordertierbheavy"
+        ]
+      }
+    ]
   }
 ]

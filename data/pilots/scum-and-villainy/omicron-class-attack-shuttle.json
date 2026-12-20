@@ -85,7 +85,15 @@
       "charges": {
         "value": 2,
         "recovers": 1
-      }
+      },
+      "ability": "After you reveal a speed 3 turn ([Turn Left] or [Turn Right]) maneuver, you may spend 2 [Charge] and gain 1 deplete token to perform it as a white Tallon Roll ([Tallon Roll Left] or [Tallon Roll Right]) in the same direction.",
+      "shipAbility": {
+        "name": "Powered Up",
+        "text": "While you defend, if you are shielded, you may roll 1 additional defense die."
+      },
+      "keywords": [
+        "Bad Batch"
+      ]
     }
   ]
 }

@@ -5348,7 +5348,8 @@
         "charges": {
           "value": 2,
           "recovers": 1
-        }
+        },
+        "ability": "During the System Phase, you may spend 2 [Charge]. At the start of the Engagement Phase, if all your [Charge] are inactive, you may gain 1 strain token to jam an enemy ship at range 1 of you, or an enemy ship at range 1-3 of you that you have locked."
       }
     ],
     "standard": true,
@@ -5357,7 +5358,17 @@
     "restricted": 0,
     "cost": {
       "value": 6
-    }
+    },
+    "restrictions": [
+      {
+        "factions": [
+          "galacticrepublic"
+        ],
+        "keywords": [
+          "Bad Batch"
+        ]
+      }
+    ]
   },
   {
     "name": "Gonky",
@@ -5373,7 +5384,8 @@
         "charges": {
           "value": 2,
           "recovers": 1
-        }
+        },
+        "ability": "After you perform a [Reinforce] action, if you are not shielded, you may spend 2 [Charge] and gain 1 strain token to recover 1 shield."
       }
     ],
     "standard": true,
@@ -5382,7 +5394,14 @@
     "restricted": 0,
     "cost": {
       "value": 8
-    }
+    },
+    "restrictions": [
+      {
+        "keywords": [
+          "Bad Batch"
+        ]
+      }
+    ]
   },
   {
     "name": "Hunter",
@@ -5394,7 +5413,8 @@
         "type": "Crew",
         "slots": [
           "Crew"
-        ]
+        ],
+        "ability": "While you perform a [Lock] action, you may gain 1 strain token to ignore range restrictions."
       }
     ],
     "standard": true,
@@ -5403,7 +5423,17 @@
     "restricted": 0,
     "cost": {
       "value": 5
-    }
+    },
+    "restrictions": [
+      {
+        "factions": [
+          "galacticrepublic"
+        ],
+        "keywords": [
+          "Bad Batch"
+        ]
+      }
+    ]
   },
   {
     "name": "Omega",
@@ -5419,7 +5449,8 @@
         "charges": {
           "value": 2,
           "recovers": 0
-        }
+        },
+        "ability": "After you activate, you may spend 2 [Charge] to remove 1 non-lock red token.<br>At the end of the End Phase, you may transfer 1 non-lock red token from a friendly ship at range 1-2 to you. If you do, recover 1 [Charge]."
       }
     ],
     "standard": true,
@@ -5428,7 +5459,14 @@
     "restricted": 0,
     "cost": {
       "value": 5
-    }
+    },
+    "restrictions": [
+      {
+        "keywords": [
+          "Bad Batch"
+        ]
+      }
+    ]
   },
   {
     "name": "Tech",
@@ -5440,7 +5478,8 @@
         "type": "Crew",
         "slots": [
           "Crew"
-        ]
+        ],
+        "ability": "After you perform a [Reinforce] action, you may gain 1 deplete token to repair a faceup damage card. If you do, and that card has the Ship trait, repair that card again."
       }
     ],
     "standard": true,
@@ -5449,7 +5488,17 @@
     "restricted": 0,
     "cost": {
       "value": 7
-    }
+    },
+    "restrictions": [
+      {
+        "factions": [
+          "galacticrepublic"
+        ],
+        "keywords": [
+          "Bad Batch"
+        ]
+      }
+    ]
   },
   {
     "name": "Admiral Trench",
@@ -5466,7 +5515,8 @@
         "charges": {
           "value": 2,
           "recovers": 1
-        }
+        },
+        "ability": "After a friendly ship at range 0-2 defends, if the attacker was not in the defender's firing arc, you may spend 1 [Charge]. If you do, that friendly ship may perform a [Barrel Roll] or [Boost] action on its action bar."
       }
     ],
     "standard": true,
@@ -5475,7 +5525,14 @@
     "restricted": 0,
     "cost": {
       "value": 6
-    }
+    },
+    "restrictions": [
+      {
+        "factions": [
+          "separatistalliance"
+        ]
+      }
+    ]
   },
   {
     "name": "Nute Gunray",
@@ -5487,7 +5544,8 @@
         "type": "Crew",
         "slots": [
           "Crew"
-        ]
+        ],
+        "ability": "While you defend or perform an attack, you may spend 1 calculate token from a friendly ship at range 0-1 without the Independent Calculations ship ability, to change 1 of your [Focus] results to an [Evade] or [Hit] result. After you defend, if there are no calculating friendly ships in the attacking arc, gain 1 strain token."
       }
     ],
     "standard": true,
@@ -5496,7 +5554,14 @@
     "restricted": 0,
     "cost": {
       "value": 3
-    }
+    },
+    "restrictions": [
+      {
+        "factions": [
+          "separatistalliance"
+        ]
+      }
+    ]
   },
   {
     "name": "Poggle the Lesser",
@@ -5509,7 +5574,8 @@
         "slots": [
           "Crew",
           "Crew"
-        ]
+        ],
+        "ability": "While a friendly Droid or Nantex-class Starfighter performs a primary attack against an enemy in your [Front Arc], if the attacker is not stressed, they may change 1 [Hit] result to a [Critical Hit] result."
       }
     ],
     "standard": true,
@@ -5518,7 +5584,14 @@
     "restricted": 0,
     "cost": {
       "value": 4
-    }
+    },
+    "restrictions": [
+      {
+        "factions": [
+          "separatistalliance"
+        ]
+      }
+    ]
   },
   {
     "name": "Rune Haako",
@@ -5530,7 +5603,8 @@
         "type": "Crew",
         "slots": [
           "Crew"
-        ]
+        ],
+        "ability": "Before you engage, if your revealed maneuver is white or red, you may choose a friendly ship inside your firing arc and transfer any number of their green tokens to you. For each green token transferred, that ship may remove 1 non-lock red token."
       }
     ],
     "standard": true,
@@ -5539,7 +5613,14 @@
     "restricted": 0,
     "cost": {
       "value": 2
-    }
+    },
+    "restrictions": [
+      {
+        "factions": [
+          "separatistalliance"
+        ]
+      }
+    ]
   },
   {
     "name": "Wat Tambor",
@@ -5555,7 +5636,8 @@
         "charges": {
           "value": 2,
           "recovers": 0
-        }
+        },
+        "ability": "After a friendly Droid ship at range 1-2 is destroyed, before it is removed, you may spend 1 [Charge]. If you do, that ship may perform a bonus attack."
       }
     ],
     "standard": true,
@@ -5564,6 +5646,13 @@
     "restricted": 0,
     "cost": {
       "value": 8
-    }
+    },
+    "restrictions": [
+      {
+        "factions": [
+          "separatistalliance"
+        ]
+      }
+    ]
   }
 ]

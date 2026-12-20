@@ -91,6 +91,7 @@
         "type": "string",
         "enum": [
           "A-wing",
+          "Bad Batch",
           "B-wing",
           "Bounty Hunter",
           "Clone",

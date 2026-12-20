@@ -2895,7 +2895,8 @@
         "type": "Title",
         "slots": [
           "Title"
-        ]
+        ],
+        "ability": "You are not considered depleted or strained unless you have 2 or more deplete or strain tokens, respectively. (You still remove 1 deplete and 1 strain token after you execute a blue maneuver)."
       }
     ],
     "standard": false,
@@ -2904,7 +2905,14 @@
     "restricted": 0,
     "cost": {
       "value": 0
-    }
+    },
+    "restrictions": [
+      {
+        "ships": [
+          "omicronclassattackshuttle"
+        ]
+      }
+    ]
   },
   {
     "name": "Lapiz Cutter",
@@ -2926,6 +2934,18 @@
     "restricted": 0,
     "cost": {
       "value": 0
-    }
+    },
+    "restrictions": [
+      {
+        "factions": [
+          "separatistalliance"
+        ]
+      },
+      {
+        "ships": [
+          "sheathipedeiclassshuttle"
+        ]
+      }
+    ]
   }
 ]

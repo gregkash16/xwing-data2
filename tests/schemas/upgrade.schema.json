@@ -167,6 +167,7 @@
               "type": "string",
               "enum": [
                 "A-wing",
+                "Bad Batch",
                 "B-wing",
                 "Bounty Hunter",
                 "Clone",
@@ -334,7 +335,11 @@
                 "droidtrifighter",
                 "hmpdroidgunship",
                 "nimbusclassvwing",
-                "tierbheavy"
+                "tierbheavy",
+                "omicronclassattackshuttle",
+                "resistanceracer",
+                "firstordertierbheavy",
+                "sheathipedeiclassshuttle"
               ]
             }
           },

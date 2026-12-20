@@ -85,7 +85,15 @@
       "charges": {
         "value": 3,
         "recovers": 1
-      }
+      },
+      "ability": "After you fully execute a maneuver, you may spend 3 [Charge]. If you do, you may perform a [Boost] action. While you have at least 1 inactive [Charge], you may ignore range restrictions while acquiring locks.",
+      "shipAbility": {
+        "name": "Powered Up",
+        "text": "While you defend, if you are shielded, you may roll 1 additional defense die."
+      },
+      "keywords": [
+        "Bad Batch"
+      ]
     },
     {
       "id": 756,
@@ -109,7 +117,15 @@
       "charges": {
         "value": 2,
         "recovers": 1
-      }
+      },
+      "ability": "At the start of the End Phase, if you have no shields, you may spend 2 [Charge]. if you do, gain 1 strain token and recover 1 shield.",
+      "shipAbility": {
+        "name": "Powered Up",
+        "text": "While you defend, if you are shielded, you may roll 1 additional defense die."
+      },
+      "keywords": [
+        "Bad Batch"
+      ]
     },
     {
       "id": 757,
@@ -129,7 +145,15 @@
       "standard": true,
       "extended": true,
       "epic": true,
-      "restricted": 0
+      "restricted": 0,
+      "ability": "While you defend or perform an attack, if the attack range is 1, the attacker may gain 1 strain token to change 1 of their [Hit] results to a [Critical Hit] result.",
+      "shipAbility": {
+        "name": "Powered Up",
+        "text": "While you defend, if you are shielded, you may roll 1 additional defense die."
+      },
+      "keywords": [
+        "Bad Batch"
+      ]
     }
   ]
 }

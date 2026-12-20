@@ -86,6 +86,7 @@ ALLOWED_UPGRADE_SLOTS = {
 }
 ALLOWED_KEYWORDS = {
     "A-wing",
+    "Bad Batch",
     "B-wing",
     "Bounty Hunter",
     "Clone",
@@ -102,6 +103,72 @@ ALLOWED_KEYWORDS = {
     "X-wing",
     "Y-wing",
     "YT-1300",
+}
+# YASB marks card text with %TOKEN% placeholders and HTML emphasis tags;
+# xwing-data2 uses bracketed tokens like [Front Arc], [Charge], [Critical Hit].
+YASB_TOKEN_REPLACEMENTS = {
+    "AGILITY": "[Agility]",
+    "ASTROMECH": "[Astromech]",
+    "BANKLEFT": "[Bank Left]",
+    "BANKRIGHT": "[Bank Right]",
+    "BARRELROLL": "[Barrel Roll]",
+    "BOOST": "[Boost]",
+    "BULLSEYEARC": "[Bullseye Arc]",
+    "CALCULATE": "[Calculate]",
+    "CANNON": "[Cannon]",
+    "CARGO": "[Cargo]",
+    "CHARGE": "[Charge]",
+    "CLOAK": "[Cloak]",
+    "COMMAND": "[Command]",
+    "CONFIGURATION": "[Configuration]",
+    "COORDINATE": "[Coordinate]",
+    "CREW": "[Crew]",
+    "CRIT": "[Critical Hit]",
+    "DEVICE": "[Device]",
+    "DOUBLETURRETARC": "[Double Turret Arc]",
+    "ENERGY": "[Energy]",
+    "EVADE": "[Evade]",
+    "FOCUS": "[Focus]",
+    "FORCE": "[Force]",
+    "FRONTARC": "[Front Arc]",
+    "FULLFRONTARC": "[Full Front Arc]",
+    "FULLREARARC": "[Full Rear Arc]",
+    "HARDPOINT": "[Hardpoint]",
+    "HIT": "[Hit]",
+    "HULL": "[Hull]",
+    "HYPERDRIVE": "[Hyperdrive]",
+    "ILLICIT": "[Illicit]",
+    "JAM": "[Jam]",
+    "KTURN": "[Koiogran Turn]",
+    "LEFTARC": "[Left Arc]",
+    "LINEBREAK": "<br>",
+    "LOCK": "[Lock]",
+    "MISSILE": "[Missile]",
+    "MISSIONPOINT": "[Mission Point]",
+    "MODIFICATION": "[Modification]",
+    "RANGEBONUS": "[Range Bonus]",
+    "REARARC": "[Rear Arc]",
+    "REINFORCE": "[Reinforce]",
+    "RELOAD": "[Reload]",
+    "RIGHTARC": "[Right Arc]",
+    "ROTATEARC": "[Rotate Arc]",
+    "SENSOR": "[Sensor]",
+    "SHIELD": "[Shield]",
+    "SINGLETURRETARC": "[Single Turret Arc]",
+    "SLAM": "[SLAM]",
+    "SLOOPLEFT": "[Segnor's Loop Left]",
+    "SLOOPRIGHT": "[Segnor's Loop Right]",
+    "STOP": "[Stationary]",
+    "STRAIGHT": "[Straight]",
+    "TALENT": "[Talent]",
+    "TEAM": "[Team]",
+    "TECH": "[Tech]",
+    "TORPEDO": "[Torpedo]",
+    "TROLLLEFT": "[Tallon Roll Left]",
+    "TROLLRIGHT": "[Tallon Roll Right]",
+    "TURNLEFT": "[Turn Left]",
+    "TURRET": "[Turret]",
+    "TURNRIGHT": "[Turn Right]",
 }
 # ``name: "..."`` or ``name: '...'``; nicknames are written as '"Klick"' in
 # cards-common.coffee, so a split on ``name: "`` alone drops those cards.
@@ -164,6 +231,754 @@ def canonicalize(value: str | None) -> str:
     return re.sub(r"[^a-z0-9]", "", str(value or "").lower())
 
 
+def _skip_literal_separators(text: str, pos: int) -> int:
+    while pos < len(text) and (text[pos].isspace() or text[pos] == ","):
+        pos += 1
+    return pos
+
+
+def _parse_coffee_string(text: str, pos: int) -> tuple[str, int]:
+    quote = text[pos]
+    if text.startswith(quote * 3, pos):
+        end = text.find(quote * 3, pos + 3)
+        if end == -1:
+            return text[pos + 3 :], len(text)
+        return text[pos + 3 : end], end + 3
+    i = pos + 1
+    out: list[str] = []
+    escapes = {
+        "n": "\n",
+        "r": "\r",
+        "t": "\t",
+        '"': '"',
+        "'": "'",
+        "\\": "\\",
+    }
+    while i < len(text):
+        ch = text[i]
+        if ch == "\\" and i + 1 < len(text):
+            out.append(escapes.get(text[i + 1], text[i + 1]))
+            i += 2
+            continue
+        if ch == quote:
+            return "".join(out), i + 1
+        out.append(ch)
+        i += 1
+    return "".join(out), i
+
+
+def _parse_coffee_literal(text: str, pos: int = 0):
+    pos = _skip_literal_separators(text, pos)
+    if pos >= len(text):
+        return None, pos
+    ch = text[pos]
+    if ch == "[":
+        values = []
+        pos += 1
+        while True:
+            pos = _skip_literal_separators(text, pos)
+            if pos >= len(text):
+                break
+            if text[pos] == "]":
+                pos += 1
+                break
+            value, pos = _parse_coffee_literal(text, pos)
+            values.append(value)
+        return values, pos
+    if ch in ('"', "'"):
+        return _parse_coffee_string(text, pos)
+    for word, value in (("true", True), ("false", False)):
+        if text.startswith(word, pos):
+            return value, pos + len(word)
+    match = re.match(r"-?\d+(?:\.\d+)?", text[pos:])
+    if match:
+        raw = match.group(0)
+        value = float(raw) if "." in raw else int(raw)
+        return value, pos + len(raw)
+    # Bare identifier / symbol fallback.
+    match = re.match(r"[A-Za-z_][A-Za-z0-9_ ]*", text[pos:])
+    if match:
+        value = match.group(0).strip()
+        return value, pos + len(match.group(0))
+    return None, pos + 1
+
+
+def _extract_array_literal(block: str, field: str):
+    match = re.search(rf"^\s*{field}:\s*\[", block, re.MULTILINE)
+    if not match:
+        return None
+    start = match.end() - 1
+    depth = 0
+    i = start
+    quote: str | None = None
+    while i < len(block):
+        ch = block[i]
+        if quote:
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+            i += 1
+            continue
+        if ch in ('"', "'"):
+            if block.startswith(ch * 3, i):
+                end = block.find(ch * 3, i + 3)
+                if end == -1:
+                    return None
+                i = end + 3
+                continue
+            quote = ch
+        elif ch == "[":
+            depth += 1
+        elif ch == "]":
+            depth -= 1
+            if depth == 0:
+                raw = block[start : i + 1]
+                value, _ = _parse_coffee_literal(raw, 0)
+                return value
+        i += 1
+    return None
+
+
+def _extract_string_values(block: str, field: str) -> list[str]:
+    match = re.search(rf"^\s*{field}:\s*(.+)$", block, re.MULTILINE)
+    if not match:
+        return []
+    raw = match.group(1).strip()
+    if raw.startswith("["):
+        value, _ = _parse_coffee_literal(raw, 0)
+        if isinstance(value, list):
+            return [str(item) for item in value if isinstance(item, str)]
+    if raw and raw[0] in ('"', "'"):
+        value, _ = _parse_coffee_string(raw, 0)
+        return [value]
+    return []
+
+
+def _extract_single_string(block: str, field: str) -> str:
+    match = re.search(
+        rf"^\s*{field}:\s*(?:\"([^\"]*)\"|'([^']*)')",
+        block,
+        re.MULTILINE,
+    )
+    if not match:
+        return ""
+    return match.group(1) if match.group(1) is not None else match.group(2)
+
+
+def _unescape_coffee_text(text: str) -> str:
+    escapes = {
+        "n": "\n",
+        "r": "\r",
+        "t": "\t",
+        '"': '"',
+        "'": "'",
+        "\\": "\\",
+    }
+    out: list[str] = []
+    i = 0
+    while i < len(text):
+        if text[i] == "\\" and i + 1 < len(text):
+            out.append(escapes.get(text[i + 1], text[i + 1]))
+            i += 2
+        else:
+            out.append(text[i])
+            i += 1
+    return "".join(out)
+
+
+def _translation_section(text: str, name: str, next_names: list[str]) -> str:
+    header = re.search(rf"^[ \t]*{re.escape(name)}\s*=\s*$", text, re.M)
+    if not header:
+        return ""
+    start = header.end()
+    end = len(text)
+    for next_name in next_names:
+        match = re.search(
+            rf"^[ \t]*{re.escape(next_name)}\s*=\s*$", text[start:], re.M
+        )
+        if match:
+            end = min(end, start + match.start())
+    return text[start:end]
+
+
+def _parse_translation_map(body: str) -> dict[str, dict]:
+    entries: dict[str, dict] = {}
+    key_re = re.compile(
+        r"""^(?P<indent>[ \t]+)(?:"(?P<dq>(?:\\.|[^"\\])*)"|'(?P<sq>(?:\\.|[^'\\])*)'):\s*$""",
+        re.M,
+    )
+    raw_matches = list(key_re.finditer(body))
+    if not raw_matches:
+        return {}
+    key_indent = len(raw_matches[0].group("indent"))
+    matches = [
+        match for match in raw_matches if len(match.group("indent")) == key_indent
+    ]
+    for index, match in enumerate(matches):
+        raw_key = match.group("dq")
+        if raw_key is None:
+            raw_key = match.group("sq")
+        key = _unescape_coffee_text(raw_key or "")
+        block_end = matches[index + 1].start() if index + 1 < len(matches) else len(body)
+        block = body[match.end() : block_end]
+        fields: dict[str, str] = {}
+        for field in ("display_name", "text"):
+            field_match = re.search(rf"^\s+{field}:\s*", block, re.M)
+            if not field_match:
+                continue
+            pos = field_match.end()
+            rest = block[pos:]
+            if rest.startswith(('"""', "'''", '"', "'")):
+                value, _ = _parse_coffee_string(block, pos)
+            else:
+                lines = rest.splitlines()
+                value = lines[0].strip() if lines else ""
+            fields[field] = value
+        entries[key] = {
+            "name": key,
+            "display_name": fields.get("display_name") or key,
+            "text": fields.get("text") or "",
+        }
+    return entries
+
+
+def parse_cards_en(text: str) -> dict[str, dict[str, dict]]:
+    """Parse ``cards-en.coffee`` pilot/upgrade/chassis translations."""
+    pilots = _translation_section(
+        text, "pilot_translations", ["upgrade_translations", "condition_translations"]
+    )
+    upgrades = _translation_section(
+        text, "upgrade_translations", ["condition_translations", "chassis_translations"]
+    )
+    chassis = _translation_section(
+        text, "chassis_translations", ["damage_translations", "condition_translations"]
+    )
+    return {
+        "pilots": _parse_translation_map(pilots),
+        "upgrades": _parse_translation_map(upgrades),
+        "chassis": _parse_translation_map(chassis),
+    }
+
+
+def parse_ship_chassis(text: str) -> dict[str, str]:
+    """Return the default ``chassis`` ship ability for each YASB ship."""
+    start = text.find("basicCardData")
+    if start == -1:
+        start = 0
+    ships_header = re.search(r"^([ \t]*)ships:\s*$", text[start:], re.M)
+    if not ships_header:
+        return {}
+    parent_indent = len(ships_header.group(1))
+    region_start = start + ships_header.end()
+    region_end = re.search(
+        rf"^[ \t]{{0,{parent_indent}}}(?:pilotsById|[A-Za-z_][A-Za-z0-9_]*)\s*:",
+        text[region_start:],
+        re.M,
+    )
+    region = (
+        text[region_start : region_start + region_end.start()]
+        if region_end
+        else text[region_start:]
+    )
+    raw_headers = list(
+        re.finditer(
+            r"""^(?P<indent>[ \t]+)(?:"(?P<dq>[^"]+)"|'(?P<sq>[^']+)'):\s*$""",
+            region,
+            re.M,
+        )
+    )
+    if not raw_headers:
+        return {}
+    header_indent = len(raw_headers[0].group("indent"))
+    headers = [
+        header
+        for header in raw_headers
+        if len(header.group("indent")) == header_indent
+    ]
+    result: dict[str, str] = {}
+    for index, header in enumerate(headers):
+        name = header.group("dq") or header.group("sq")
+        block_end = (
+            headers[index + 1].start() if index + 1 < len(headers) else len(region)
+        )
+        block = region[header.end() : block_end]
+        chassis = re.search(r'^\s+chassis:\s*"([^"]+)"', block, re.M)
+        if chassis:
+            result[name] = chassis.group(1)
+    return result
+
+
+_FLAVOR_TEXT_RE = re.compile(
+    r"""<i\s+class\s*=\s*["']?\s*flavor_text\s*["']?\s*>(.*?)</i>""",
+    re.I | re.S,
+)
+_TOKEN_RE = re.compile(r"%([A-Z0-9_]+)%")
+_BR_RE = re.compile(r"<br\s*/?>", re.I)
+_HTML_TAG_RE = re.compile(r"</?(?!br\b)[A-Za-z][^>]*>", re.I)
+
+
+def _convert_markup_fragment(fragment: str) -> str:
+    def token_replacement(match: re.Match) -> str:
+        key = match.group(1)
+        return YASB_TOKEN_REPLACEMENTS.get(key, match.group(0))
+
+    text = _TOKEN_RE.sub(token_replacement, fragment or "")
+    text = _BR_RE.sub("<br>", text)
+    text = _HTML_TAG_RE.sub("", text)
+    parts: list[str] = []
+    for part in text.split("<br>"):
+        part = re.sub(r"\s+", " ", part).strip()
+        if part:
+            parts.append(part)
+    return "<br>".join(parts)
+
+
+def convert_yasb_card_text(text: str) -> tuple[str, str]:
+    """Return ``(ability, flavor_text)`` from raw YASB card HTML."""
+    if not text or not text.strip():
+        return "", ""
+    flavors: list[str] = []
+
+    def take_flavor(match: re.Match) -> str:
+        cleaned = _convert_markup_fragment(match.group(1))
+        if cleaned:
+            flavors.append(cleaned)
+        return " "
+
+    remaining = _FLAVOR_TEXT_RE.sub(take_flavor, text)
+    ability = _convert_markup_fragment(remaining)
+    favor = " ".join(flavors).strip()
+    return ability, favor
+
+
+def convert_yasb_text(text: str) -> str:
+    """Convert YASB card markup to the xwing-data2 ability convention."""
+    return convert_yasb_card_text(text)[0]
+
+
+def _lookup_translation_by_name(table: dict[str, dict], name: str) -> dict | None:
+    if not table or not name:
+        return None
+    if name in table:
+        return table[name]
+    stripped = name.strip()
+    if stripped in table:
+        return table[stripped]
+    key = normalize(name)
+    if not key:
+        return None
+    for raw_key, value in reversed(list(table.items())):
+        if normalize(raw_key) == key:
+            return value
+    return None
+
+
+def lookup_translation(
+    translations: dict | None, section: str, entry: dict
+) -> dict | None:
+    table = (translations or {}).get(section) or {}
+    if not table:
+        return None
+    for field in ("name", "root_name", "base_name"):
+        name = entry.get(field)
+        if not name:
+            continue
+        found = _lookup_translation_by_name(table, name)
+        if found:
+            return found
+    return None
+
+
+def _entry_string_values(entry: dict, plural: str, singular: str) -> list[str]:
+    values: list[str] = []
+    for key in (plural, singular):
+        raw = entry.get(key)
+        items = raw if isinstance(raw, list) else [raw]
+        for item in items:
+            if isinstance(item, str) and item.strip() and item not in values:
+                values.append(item)
+    return values
+
+
+def ship_chassis_for_entry(entry: dict, ship_chassis: dict[str, str] | None) -> str:
+    explicit = (entry.get("chassis") or "").strip()
+    if explicit:
+        return explicit
+    if not ship_chassis:
+        return ""
+    ships = _entry_string_values(entry, "ships", "ship")
+    for ship in ships:
+        if not ship:
+            continue
+        if ship in ship_chassis:
+            return ship_chassis[ship]
+        key = normalize(ship)
+        for raw_ship, chassis in ship_chassis.items():
+            if normalize(raw_ship) == key:
+                return chassis
+    return ""
+
+
+def build_ship_ability(
+    chassis: str, translations: dict | None
+) -> dict[str, str] | None:
+    if not chassis or not translations:
+        return None
+    table = translations.get("chassis") or {}
+    translated = _lookup_translation_by_name(table, chassis)
+    if not translated:
+        return None
+    ability, _flavor = convert_yasb_card_text(translated.get("text") or "")
+    if not ability:
+        return None
+    name = (translated.get("name") or chassis).strip()
+    return {"name": name, "text": ability}
+
+
+_FORCE_SIDE_KEYWORDS = {
+    "dark side": "dark",
+    "light side": "light",
+}
+_ACTION_DISPLAY_NAMES = {
+    "barrel roll": "Barrel Roll",
+    "boost": "Boost",
+    "calculate": "Calculate",
+    "cloak": "Cloak",
+    "coordinate": "Coordinate",
+    "evade": "Evade",
+    "focus": "Focus",
+    "jam": "Jam",
+    "lock": "Lock",
+    "reinforce": "Reinforce",
+    "reload": "Reload",
+    "rotate arc": "Rotate Arc",
+    "slam": "SLAM",
+}
+
+
+def _map_yasb_action(raw) -> dict | None:
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    text = raw.strip()
+    difficulty = None
+    prefix = re.match(r"^([RWP])-(.+)$", text)
+    if prefix:
+        difficulty = {"R": "Red", "W": "White", "P": "Purple"}[prefix.group(1)]
+        text = prefix.group(2).strip()
+    action_type = _ACTION_DISPLAY_NAMES.get(text.casefold(), text)
+    action = {"type": action_type}
+    if difficulty:
+        action["difficulty"] = difficulty
+    return action
+
+
+def _map_restriction_item(
+    item, chassis_keys: set[str]
+) -> tuple[dict | None, bool]:
+    if not isinstance(item, list) or not item or not isinstance(item[0], str):
+        return None, False
+    kind = item[0]
+    if kind == "Slot":
+        # Side ``slots`` already encode also_occupies_upgrades; the schema has
+        # no slot restriction key.
+        return None, False
+    if kind == "Base":
+        sizes: list[str] = []
+        for value in item[1:]:
+            if value == "Non-Small":
+                expanded = ["Medium", "Large", "Huge"]
+            elif value == "Standard":
+                expanded = ["Small", "Medium", "Large"]
+            else:
+                expanded = [value] if isinstance(value, str) else []
+            for size in expanded:
+                if size in ("Small", "Medium", "Large", "Huge") and size not in sizes:
+                    sizes.append(size)
+        return ({"sizes": sizes} if sizes else None), False
+    if kind == "Action":
+        action = _map_yasb_action(item[1] if len(item) > 1 else "")
+        return ({"action": action} if action else None), False
+    if kind == "AttackArc":
+        arc = item[1] if len(item) > 1 else ""
+        return ({"arcs": [arc]} if arc else None), False
+    if kind == "Keyword":
+        keyword = item[1] if len(item) > 1 else ""
+        if not isinstance(keyword, str) or not keyword.strip():
+            return None, False
+        side = _FORCE_SIDE_KEYWORDS.get(keyword.casefold())
+        if side:
+            return {"force_side": [side]}, False
+        if normalize(keyword) in chassis_keys:
+            return {"shipAbility": [keyword]}, False
+        return {"keywords": [keyword]}, False
+    if kind == "Equipped":
+        raw_slot = item[1] if len(item) > 1 else ""
+        mapped_slot = map_upgrade_slot(raw_slot) or ""
+        return ({"equipped": [mapped_slot]} if mapped_slot else None), False
+    if kind == "ShieldsGreaterThan":
+        value = item[1] if len(item) > 1 else None
+        if type(value) is int:
+            return {"shields": [f"{value + 1} OR MORE"]}, False
+        return None, False
+    if kind == "InitiativeGreaterThan":
+        value = item[1] if len(item) > 1 else None
+        if type(value) is int:
+            return {"initiative": [f"{value + 1} OR HIGHER"]}, False
+        return None, False
+    if kind == "InitiativeLessThan":
+        value = item[1] if len(item) > 1 else None
+        if type(value) is int:
+            return {"initiative": [f"{value - 1} OR LOWER"]}, False
+        return None, False
+    if kind in ("EnergyGreatterThan", "EnergyGreaterThan"):
+        value = item[1] if len(item) > 1 else None
+        if type(value) is int:
+            return {"energy": [f"{value + 1} OR HIGHER"]}, False
+        return None, False
+    if kind == "FactionOrUnique":
+        name = item[1] if len(item) > 1 else ""
+        faction = item[2] if len(item) > 2 else ""
+        restriction: dict = {}
+        if isinstance(faction, str) and faction.strip():
+            restriction["factions"] = [normalize(faction)]
+        if isinstance(name, str) and name.strip():
+            restriction["names"] = [name]
+        return (restriction or None), True
+    if kind == "FactionOrKeyword":
+        keyword = item[1] if len(item) > 1 else ""
+        faction = item[2] if len(item) > 2 else ""
+        restriction = {}
+        if isinstance(faction, str) and faction.strip():
+            restriction["factions"] = [normalize(faction)]
+        if isinstance(keyword, str) and keyword.strip():
+            restriction["keywords"] = [keyword]
+        return (restriction or None), True
+    if kind == "IsPilot":
+        raw_names = item[1] if len(item) > 1 else []
+        if not isinstance(raw_names, list):
+            raw_names = item[1:]
+        names = [name for name in raw_names if isinstance(name, str) and name.strip()]
+        return ({"names": names} if names else None), False
+    # isUnique/Unique and AgilityEquals have no schema-supported field.
+    return None, False
+
+
+def build_upgrade_restrictions(
+    entry: dict, translations: dict | None = None
+) -> list[dict]:
+    chassis_keys = {
+        normalize(name)
+        for name in ((translations or {}).get("chassis") or {})
+        if normalize(name)
+    }
+    restrictions: list[dict] = []
+    faction_override = False
+    for item in entry.get("restrictions") or []:
+        restriction, overrides_faction = _map_restriction_item(item, chassis_keys)
+        if overrides_faction:
+            faction_override = True
+        if restriction and restriction not in restrictions:
+            restrictions.append(restriction)
+
+    if not faction_override:
+        factions = _entry_string_values(entry, "factions", "faction")
+        slugs: list[str] = []
+        for faction in factions:
+            if isinstance(faction, str) and faction.strip():
+                slug = normalize(faction)
+                if slug and slug not in slugs:
+                    slugs.append(slug)
+        if slugs:
+            restrictions.insert(0, {"factions": slugs})
+
+    ships = _entry_string_values(entry, "ships", "ship")
+    ship_xws: list[str] = []
+    for ship in ships:
+        if isinstance(ship, str) and ship.strip():
+            xws = canonicalize(ship)
+            if xws and xws not in ship_xws:
+                ship_xws.append(xws)
+    if ship_xws:
+        restriction = {"ships": ship_xws}
+        if restriction not in restrictions:
+            restrictions.append(restriction)
+
+    if entry.get("standardized") is True:
+        if {"standardized": True} not in restrictions:
+            restrictions.append({"standardized": True})
+    if entry.get("solitary") is True:
+        if {"solitary": True} not in restrictions:
+            restrictions.append({"solitary": True})
+    return restrictions
+
+
+_SIDE_HEADING_RE = re.compile(r"<strong>\s*(.*?)\s*</strong>", re.I | re.S)
+_SIDE_HEADING_BOUNDARY_RE = re.compile(
+    r"(?:\A|%LINEBREAK%|<br\s*/?>)\s*$", re.I
+)
+_NON_SIDE_HEADINGS = {
+    "action",
+    "activation phase",
+    "attack",
+    "bonus attack",
+    "end phase",
+    "engagement phase",
+    "errata",
+    "other rules",
+    "setup",
+    "system phase",
+    "types",
+}
+
+
+def _split_upgrade_side_text(
+    card_name: str, raw_text: str
+) -> list[tuple[str, str]] | None:
+    if not raw_text:
+        return None
+    matches: list[tuple[re.Match, str]] = []
+    for match in _SIDE_HEADING_RE.finditer(raw_text):
+        if not _SIDE_HEADING_BOUNDARY_RE.search(raw_text[: match.start()]):
+            continue
+        label_raw = re.sub(r"<[^>]+>", "", match.group(1)).strip()
+        label = label_raw.rstrip(": ").strip()
+        if not label:
+            continue
+        low = label.casefold()
+        if low in _NON_SIDE_HEADINGS or low.startswith("attack") or low.startswith(
+            "bonus "
+        ):
+            continue
+        explains_card_name = card_name.casefold() in low
+        if not (label_raw.rstrip().endswith(":") or explains_card_name):
+            continue
+        matches.append((match, label))
+    if len(matches) < 2:
+        return None
+    prefix = raw_text[: matches[0][0].start()]
+    if re.sub(r"%LINEBREAK%|<br\s*/?>|\s+", "", prefix, flags=re.I):
+        return None
+
+    sides: list[tuple[str, str]] = []
+    for index, (match, label) in enumerate(matches):
+        end = matches[index + 1][0].start() if index + 1 < len(matches) else len(raw_text)
+        ability, _flavor = convert_yasb_card_text(raw_text[match.end() : end])
+        if label.casefold() == card_name.casefold():
+            title = card_name
+        elif label.casefold().startswith(card_name.casefold() + " ("):
+            title = label
+        else:
+            title = f"{card_name} ({label})"
+        sides.append((title, ability))
+    return sides
+
+
+def _upgrade_side_specs(
+    card_name: str, translation: dict | None
+) -> list[tuple[str, str]]:
+    raw = (translation or {}).get("text") or ""
+    if not raw.strip():
+        return []
+    split = _split_upgrade_side_text(card_name, raw)
+    if split:
+        return split
+    ability, _flavor = convert_yasb_card_text(raw)
+    return [(card_name, ability)]
+
+
+def enrich_pilot_card(
+    card: dict,
+    entry: dict,
+    translations: dict | None = None,
+    ship_chassis: dict[str, str] | None = None,
+) -> list[str]:
+    """Fill missing pilot metadata from YASB translations; never overwrite."""
+    added: list[str] = []
+    translation = lookup_translation(translations, "pilots", entry)
+    ability, flavor = convert_yasb_card_text(
+        (translation or {}).get("text") or ""
+    )
+    if ability and not card.get("ability"):
+        card["ability"] = ability
+        added.append("ability")
+    if flavor and not card.get("text"):
+        card["text"] = flavor
+        added.append("text")
+
+    if not card.get("shipAbility"):
+        chassis = ship_chassis_for_entry(entry, ship_chassis)
+        ship_ability = build_ship_ability(chassis, translations)
+        if ship_ability:
+            card["shipAbility"] = ship_ability
+            added.append("shipAbility")
+
+    keywords = [
+        keyword
+        for keyword in entry.get("keywords") or []
+        if keyword in ALLOWED_KEYWORDS
+    ]
+    if keywords:
+        existing = card.get("keywords")
+        if not isinstance(existing, list):
+            existing = []
+        missing = [keyword for keyword in keywords if keyword not in existing]
+        if missing:
+            card["keywords"] = existing + missing
+            added.append("keywords")
+    return added
+
+
+def enrich_upgrade_card(
+    card: dict,
+    entry: dict,
+    translations: dict | None = None,
+) -> list[str]:
+    """Fill missing upgrade ability/restrictions from YASB; never overwrite."""
+    added: list[str] = []
+    card_name = card.get("name") or entry.get("root_name") or entry.get("name") or ""
+    translation = lookup_translation(translations, "upgrades", entry)
+    specs = _upgrade_side_specs(card_name, translation)
+    sides = card.get("sides") or []
+    if len(specs) > 1:
+        if len(sides) == 1:
+            base = sides[0]
+            if not base.get("ability"):
+                new_sides: list[dict] = []
+                for title, ability in specs:
+                    side = dict(base)
+                    side["title"] = title
+                    if ability:
+                        side["ability"] = ability
+                    else:
+                        side.pop("ability", None)
+                    new_sides.append(side)
+                card["sides"] = new_sides
+                added.append("sides")
+        elif len(sides) == len(specs):
+            for side, (_title, ability) in zip(sides, specs):
+                if ability and not side.get("ability"):
+                    side["ability"] = ability
+                    if "ability" not in added:
+                        added.append("ability")
+    elif specs:
+        ability = specs[0][1]
+        if ability:
+            for side in sides:
+                if isinstance(side, dict) and not side.get("ability"):
+                    side["ability"] = ability
+                    if "ability" not in added:
+                        added.append("ability")
+                    break
+
+    restrictions = build_upgrade_restrictions(entry, translations)
+    if restrictions and not card.get("restrictions"):
+        card["restrictions"] = restrictions
+        added.append("restrictions")
+    return added
+
+
 def parse_yasb(text: str) -> list[dict]:
     """Parse every pilot/upgrade card block from ``cards-common.coffee``."""
     entries: list[dict] = []
@@ -197,19 +1012,32 @@ def parse_yasb(text: str) -> list[dict]:
         id_match = re.search(r"^\s*id:\s*(\d+)", block, re.MULTILINE)
         unique_match = re.search(r"^\s*unique:\s*true\b", block, re.MULTILINE)
         standard_match = re.search(r"^\s*standard:\s*true\b", block, re.MULTILINE)
+        standardized_match = re.search(
+            r"^\s*standardized:\s*true\b", block, re.MULTILINE
+        )
+        solitary_match = re.search(r"^\s*solitary:\s*true\b", block, re.MULTILINE)
         force_match = re.search(r"^\s*force:\s*(\d+)", block, re.MULTILINE)
         charge_match = re.search(r"^\s*charge:\s*(\d+)", block, re.MULTILINE)
         recurring_match = re.search(
             r"^\s*recurring:\s*(true|\d+)\b", block, re.MULTILINE
         )
+        ships = _extract_string_values(block, "ship")
+        factions = _extract_string_values(block, "faction")
+        restrictions = _extract_array_literal(block, "restrictions") or []
         entries.append(
             {
                 "name": name,
                 "base_name": base_name,
-                "root_name": strip_parentheticals(name),
+                "root_name": strip_parentheticals(name).strip(),
                 "suffix": suffix,
-                "ship": ship_match.group(1) if ship_match else "",
-                "faction": faction_match.group(1) if faction_match else "",
+                "ship": ships[0] if len(ships) == 1 else (ship_match.group(1) if ship_match else ""),
+                "ships": ships,
+                "faction": (
+                    factions[0]
+                    if len(factions) == 1
+                    else (faction_match.group(1) if faction_match else "")
+                ),
+                "factions": factions,
                 "slot": slot_match.group(1) if slot_match else "",
                 "xwsaddon": (
                     addon_match.group(1) or addon_match.group(2)
@@ -222,6 +1050,10 @@ def parse_yasb(text: str) -> list[dict]:
                 "id": int(id_match.group(1)) if id_match else None,
                 "unique": bool(unique_match),
                 "standard": bool(standard_match),
+                "standardized": bool(standardized_match),
+                "solitary": bool(solitary_match),
+                "chassis": _extract_single_string(block, "chassis"),
+                "restrictions": restrictions,
                 "skill": int(skill_match.group(1)) if skill_match else None,
                 "slots": _extract_quoted_list(block, "slots"),
                 "keywords": _extract_quoted_list(block, "keyword"),
@@ -396,7 +1228,12 @@ def _convention_flags(existing_cards: list[dict], fallback: tuple[bool, bool, bo
     return sorted(tied)[0]
 
 
-def build_pilot_card(entry: dict, ship_data: dict) -> tuple[dict | None, str | None]:
+def build_pilot_card(
+    entry: dict,
+    ship_data: dict,
+    translations: dict | None = None,
+    ship_chassis: dict[str, str] | None = None,
+) -> tuple[dict | None, str | None]:
     """Build a schema-valid xwing-data2 pilot from a new YASB entry."""
     name = entry.get("root_name") or entry.get("base_name") or entry.get("name") or ""
     if not name:
@@ -490,11 +1327,14 @@ def build_pilot_card(entry: dict, ship_data: dict) -> tuple[dict | None, str | N
             "recovers": 1 if entry.get("recurring") else 0,
         }
 
+    enrich_pilot_card(card, entry, translations, ship_chassis)
     return card, None
 
 
 def build_upgrade_card(
-    entry: dict, sibling_upgrades: list[dict]
+    entry: dict,
+    sibling_upgrades: list[dict],
+    translations: dict | None = None,
 ) -> tuple[dict | None, str | None]:
     """Build a schema-valid xwing-data2 upgrade from a new YASB entry."""
     name = entry.get("root_name") or entry.get("base_name") or entry.get("name") or ""
@@ -560,6 +1400,7 @@ def build_upgrade_card(
         card["cost"] = {"value": points}
     if standard_loadout_only:
         card["standardLoadoutOnly"] = True
+    enrich_upgrade_card(card, entry, translations)
     return card, None
 
 

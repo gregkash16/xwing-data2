@@ -340,7 +340,14 @@ class EndToEndSyncTest(unittest.TestCase):
         )
         return data_dir
 
-    def _run_sync(self, base: Path, old_text: str, new_text: str, extra_args=()):
+    def _run_sync(
+        self,
+        base: Path,
+        old_text: str,
+        new_text: str,
+        extra_args=(),
+        cards_en: str = "",
+    ):
         commits = [
             {
                 "sha": "newsha",
@@ -363,6 +370,10 @@ class EndToEndSyncTest(unittest.TestCase):
         def fake_fetch(url: str) -> str:
             if "api.github.com" in url:
                 return json.dumps(commits)
+            if "cards-en.coffee" in url:
+                if "/newsha/" not in url:
+                    raise AssertionError(f"cards-en fetched at wrong SHA: {url}")
+                return cards_en
             if "/oldsha/" in url:
                 return old_text
             if "/newsha/" in url:
@@ -536,6 +547,8 @@ class EndToEndSyncTest(unittest.TestCase):
             def fake_fetch(url: str) -> str:
                 if "api.github.com" in url:
                     return json.dumps(commits)
+                if "cards-en.coffee" in url:
+                    return ""
                 if "/oldsha/" in url:
                     return old_text
                 if "/newsha/" in url:
@@ -587,6 +600,8 @@ class EndToEndSyncTest(unittest.TestCase):
             def fake_fetch(url: str) -> str:
                 if "api.github.com" in url:
                     return json.dumps(commits)
+                if "cards-en.coffee" in url:
+                    return ""
                 if "/oldsha/" in url:
                     return old_text
                 if "/newsha/" in url:
@@ -847,6 +862,199 @@ class EndToEndSyncTest(unittest.TestCase):
             )
             self.assertEqual(rc2, 0, stderr2)
             self.assertTrue(json.loads(meta_path2.read_text())["changed"])
+
+    def test_new_cards_are_enriched_from_cards_en_and_idempotent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            data_dir = self._write_fixture_tree(base)
+            old_text = "\n".join(
+                [
+                    pilot_block("Old Pilot", pilot_id=1, points=10),
+                    upgrade_block("Old Talent", upgrade_id=2, points=3, unique=False),
+                ]
+            )
+            ship_seed = """
+exportObj.basicCardData = ->
+    ships:
+        "T-65 X-wing":
+            name: "T-65 X-wing"
+            chassis: "Default Chassis"
+"""
+            tomorrow_pilot = pilot_block(
+                "Tomorrow Pilot",
+                pilot_id=9001,
+                points=12,
+                loadout=10,
+                keywords=["X-wing", "Bad Batch"],
+            )
+            tomorrow_upgrade = upgrade_block(
+                "Tomorrow Talent",
+                upgrade_id=9002,
+                points=6,
+                charge=1,
+                recurring=True,
+            ).replace(
+                "    points: 6\n",
+                '    points: 6\n    restrictions: [\n        ["Keyword", "Bad Batch"]\n    ]\n',
+            )
+            new_text = "\n".join(
+                [
+                    ship_seed,
+                    pilot_block("Old Pilot", pilot_id=1, points=11),
+                    upgrade_block(
+                        "Old Talent", upgrade_id=2, points=4, unique=False
+                    ),
+                    tomorrow_pilot,
+                    tomorrow_upgrade,
+                ]
+            )
+            cards_en = '''
+    pilot_translations =
+        "Tomorrow Pilot":
+           text: """After you perform a %BOOST% action, gain 1 %CHARGE%. %LINEBREAK% <strong>Setup:</strong> You may <b>do</b> things."""
+    upgrade_translations =
+        "Tomorrow Talent":
+           text: """<strong>Action:</strong> Spend 1 %CHARGE% to perform a %LOCK% action."""
+    chassis_translations =
+        "Default Chassis":
+           display_name: "Default Chassis"
+           text: """While you defend, you may perform a red %EVADE% action."""
+'''
+
+            rc, meta_path, stdout, stderr = self._run_sync(
+                base, old_text, new_text, cards_en=cards_en
+            )
+            self.assertEqual(rc, 0, stderr)
+            meta = json.loads(meta_path.read_text())
+            self.assertTrue(meta["changed"])
+            self.assertEqual(meta["added_pilots"][0]["xws"], "tomorrowpilot")
+            self.assertEqual(meta["added_upgrades"][0]["xws"], "tomorrowtalent")
+
+            ship = json.loads(
+                (data_dir / "pilots" / "rebel-alliance" / "t-65-x-wing.json").read_text()
+            )
+            new_pilot = next(
+                pilot for pilot in ship["pilots"] if pilot["xws"] == "tomorrowpilot"
+            )
+            self.assertEqual(
+                new_pilot["ability"],
+                "After you perform a [Boost] action, gain 1 [Charge].<br>Setup: You may do things.",
+            )
+            self.assertEqual(new_pilot["keywords"], ["X-wing", "Bad Batch"])
+            self.assertEqual(
+                new_pilot["shipAbility"],
+                {
+                    "name": "Default Chassis",
+                    "text": "While you defend, you may perform a red [Evade] action.",
+                },
+            )
+            for field in ("caption", "uid", "image", "artwork"):
+                self.assertNotIn(field, new_pilot)
+
+            upgrades = json.loads((data_dir / "upgrades" / "talent.json").read_text())
+            new_upgrade = next(
+                upgrade for upgrade in upgrades if upgrade["xws"] == "tomorrowtalent"
+            )
+            self.assertEqual(
+                new_upgrade["sides"][0]["ability"],
+                "Action: Spend 1 [Charge] to perform a [Lock] action.",
+            )
+            self.assertEqual(
+                new_upgrade["restrictions"], [{"keywords": ["Bad Batch"]}]
+            )
+
+            # The same release re-run must not duplicate or change the cards.
+            rc2, meta_path2, _stdout2, stderr2 = self._run_sync(
+                base, old_text, new_text, cards_en=cards_en
+            )
+            self.assertEqual(rc2, 0, stderr2)
+            meta2 = json.loads(meta_path2.read_text())
+            self.assertFalse(meta2["changed"])
+            self.assertEqual(meta2["added_pilots"], [])
+            self.assertEqual(meta2["added_upgrades"], [])
+
+    def test_backfill_enriches_existing_added_cards_without_rewriting(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            data_dir = self._write_fixture_tree(base)
+            new_text = "\n".join(
+                [
+                    """
+exportObj.basicCardData = ->
+    ships:
+        "T-65 X-wing":
+            name: "T-65 X-wing"
+            chassis: "Default Chassis"
+""",
+                    pilot_block(
+                        "Old Pilot",
+                        pilot_id=1,
+                        points=10,
+                        keywords=["X-wing", "Bad Batch"],
+                    ),
+                    upgrade_block(
+                        "Old Talent", upgrade_id=2, points=3, unique=False
+                    ).replace(
+                        "    points: 3\n",
+                        '    points: 3\n    restrictions: [\n        ["Keyword", "Bad Batch"]\n    ]\n',
+                    ),
+                ]
+            )
+            cards_en = '''
+    pilot_translations =
+        "Old Pilot":
+           text: """While you perform a %FRONTARC% attack, you may reroll 1 %HIT% result."""
+    upgrade_translations =
+        "Old Talent":
+           text: """After you perform an attack, you may spend 1 %CHARGE% to perform a %BOOST% action."""
+    chassis_translations =
+        "Default Chassis":
+           display_name: "Default Chassis"
+           text: """After you perform an action, gain 1 %CHARGE%."""
+'''
+            rc, meta_path, _stdout, stderr = self._run_sync(
+                base, "", new_text, cards_en=cards_en
+            )
+            self.assertEqual(rc, 0, stderr)
+            meta = json.loads(meta_path.read_text())
+            self.assertTrue(meta["changed"])
+            self.assertEqual(meta["added_pilots"], [])
+            self.assertEqual(meta["added_upgrades"], [])
+            self.assertTrue(
+                any("oldpilot" in change and "enriched" in change for change in meta["changes"])
+            )
+            self.assertTrue(
+                any("oldtalent" in change and "enriched" in change for change in meta["changes"])
+            )
+
+            ship = json.loads(
+                (data_dir / "pilots" / "rebel-alliance" / "t-65-x-wing.json").read_text()
+            )
+            pilot = ship["pilots"][0]
+            self.assertEqual(
+                pilot["ability"],
+                "While you perform a [Front Arc] attack, you may reroll 1 [Hit] result.",
+            )
+            self.assertEqual(pilot["keywords"], ["X-wing", "Bad Batch"])
+            self.assertEqual(pilot["shipAbility"]["name"], "Default Chassis")
+            self.assertEqual(pilot["cost"], 10)
+
+            upgrades = json.loads((data_dir / "upgrades" / "talent.json").read_text())
+            upgrade = upgrades[0]
+            self.assertEqual(
+                upgrade["sides"][0]["ability"],
+                "After you perform an attack, you may spend 1 [Charge] to perform a [Boost] action.",
+            )
+            self.assertEqual(
+                upgrade["restrictions"], [{"keywords": ["Bad Batch"]}]
+            )
+            self.assertEqual(upgrade["cost"], {"value": 3})
+
+            rc2, meta_path2, _stdout2, stderr2 = self._run_sync(
+                base, "", new_text, cards_en=cards_en
+            )
+            self.assertEqual(rc2, 0, stderr2)
+            self.assertFalse(json.loads(meta_path2.read_text())["changed"])
 
 
 if __name__ == "__main__":

@@ -44,11 +44,15 @@ from yasb_cards import (
     build_pilot_index,
     build_upgrade_card,
     build_upgrade_index,
+    enrich_pilot_card,
+    enrich_upgrade_card,
     entry_identity,
     lookup_pilot,
     lookup_upgrade,
     map_upgrade_slot,
     normalize,
+    parse_cards_en,
+    parse_ship_chassis,
     parse_yasb,
     release_diff,
     release_removals,
@@ -59,6 +63,10 @@ DATA = ROOT / "data"
 YASB_RAW = (
     "https://raw.githubusercontent.com/raithos/xwing/{sha}/"
     "coffeescripts/content/cards-common.coffee"
+)
+CARDS_EN_RAW = (
+    "https://raw.githubusercontent.com/raithos/xwing/{sha}/"
+    "coffeescripts/content/cards-en.coffee"
 )
 YASB_COMMITS = (
     "https://api.github.com/repos/raithos/xwing/commits"
@@ -250,6 +258,9 @@ def apply_pilots(
     pilots: dict,
     dry_run: bool,
     allowed_identities: set[str] | None = None,
+    enrich_identities: set[str] | None = None,
+    translations: dict | None = None,
+    ship_chassis: dict[str, str] | None = None,
 ) -> tuple[list[str], set[str]]:
     changes: list[str] = []
     matched: set[str] = set()
@@ -283,6 +294,16 @@ def apply_pilots(
                 )
                 pilot["loadout"] = match["loadout"]
                 dirty = True
+            if translations is not None and (
+                enrich_identities is None or identity in enrich_identities
+            ):
+                enriched = enrich_pilot_card(pilot, match, translations, ship_chassis)
+                if enriched:
+                    changes.append(
+                        f"{pilot.get('xws') or pilot.get('name')}: enriched "
+                        f"{', '.join(enriched)}"
+                    )
+                    dirty = True
         if dirty and not dry_run:
             write_json(path, data)
     return changes, matched
@@ -292,6 +313,8 @@ def apply_upgrades(
     upgrades: dict,
     dry_run: bool,
     allowed_identities: set[str] | None = None,
+    enrich_identities: set[str] | None = None,
+    translations: dict | None = None,
 ) -> tuple[list[str], set[str]]:
     changes: list[str] = []
     matched: set[str] = set()
@@ -313,6 +336,16 @@ def apply_upgrades(
             if allowed_identities is not None and identity not in allowed_identities:
                 continue
             matched.add(identity)
+            if translations is not None and (
+                enrich_identities is None or identity in enrich_identities
+            ):
+                enriched = enrich_upgrade_card(upgrade, match, translations)
+                if enriched:
+                    changes.append(
+                        f"{upgrade.get('xws') or upgrade.get('name')}: enriched "
+                        f"{', '.join(enriched)}"
+                    )
+                    dirty = True
             new_cost = match["points"]
             if new_cost is None:
                 continue
@@ -500,11 +533,15 @@ def add_new_pilot(
     existing_ids: dict[int, str],
     dry_run: bool,
     data_dir: Path | None = None,
+    translations: dict | None = None,
+    ship_chassis: dict[str, str] | None = None,
 ) -> tuple[str | None, str | None, dict | None]:
     path, ship_data, error = _resolve_pilot_target(entry, data_dir)
     if error:
         return None, error, None
-    card, error = build_pilot_card(entry, ship_data)
+    card, error = build_pilot_card(
+        entry, ship_data, translations=translations, ship_chassis=ship_chassis
+    )
     if error:
         return None, error, None
     assert path is not None and ship_data is not None and card is not None
@@ -537,12 +574,13 @@ def add_new_upgrade(
     existing_xws: set[str],
     dry_run: bool,
     data_dir: Path | None = None,
+    translations: dict | None = None,
 ) -> tuple[str | None, str | None, dict | None]:
     path, upgrades, _slot, error = _resolve_upgrade_target(entry, data_dir)
     if error:
         return None, error, None
     assert path is not None and upgrades is not None
-    card, error = build_upgrade_card(entry, upgrades)
+    card, error = build_upgrade_card(entry, upgrades, translations=translations)
     if error:
         return None, error, None
     assert card is not None
@@ -749,19 +787,32 @@ def main() -> int:
         )
         return 1
 
+    cards_en_text = fetch(CARDS_EN_RAW.format(sha=sha))
+    translations = parse_cards_en(cards_en_text)
+    ship_chassis = parse_ship_chassis(snapshot_text or "")
     snapshot_entries = (
         parse_yasb(snapshot_text) if snapshot_text is not None else release_entries
     )
     release_identities = {entry_identity(entry) for entry in release_entries}
+    added_identities = {
+        entry_identity(entry)
+        for entry in release_entries
+        if entry.get("change_type") == "added"
+    }
     pilot_changes, matched_pilots = apply_pilots(
         build_pilot_index(snapshot_entries),
         args.dry_run,
         allowed_identities=release_identities,
+        enrich_identities=added_identities,
+        translations=translations,
+        ship_chassis=ship_chassis,
     )
     upgrade_changes, matched_upgrades = apply_upgrades(
         build_upgrade_index(snapshot_entries),
         args.dry_run,
         allowed_identities=release_identities,
+        enrich_identities=added_identities,
+        translations=translations,
     )
     changes = pilot_changes + upgrade_changes
     matched = matched_pilots | matched_upgrades
@@ -808,6 +859,8 @@ def main() -> int:
                 existing_pilot_xws,
                 existing_pilot_ids,
                 args.dry_run,
+                translations=translations,
+                ship_chassis=ship_chassis,
             )
             if error or card is None:
                 blocked.append({"entry": entry, "reason": error or "unknown error"})
@@ -824,7 +877,10 @@ def main() -> int:
             )
         else:
             description, error, card = add_new_upgrade(
-                entry, existing_upgrade_xws, args.dry_run
+                entry,
+                existing_upgrade_xws,
+                args.dry_run,
+                translations=translations,
             )
             if error or card is None:
                 blocked.append({"entry": entry, "reason": error or "unknown error"})

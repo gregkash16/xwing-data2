@@ -169,7 +169,8 @@
       "standard": false,
       "extended": true,
       "epic": true,
-      "restricted": 0
+      "restricted": 0,
+      "ability": "While you perform a [Missile] or [Torpedo] attack, you must treat the [Front Arc] requirement as [Single Turret Arc] for that attack."
     },
     {
       "id": 741,
@@ -193,7 +194,8 @@
       "standard": false,
       "extended": true,
       "epic": true,
-      "restricted": 0
+      "restricted": 0,
+      "ability": "Before you would perform a [SLAM] action, if you have not dropped or launched a device this round, you may drop 1 bomb."
     }
   ]
 }

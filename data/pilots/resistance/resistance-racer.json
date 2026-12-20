@@ -84,6 +84,11 @@
       "charges": {
         "value": 2,
         "recovers": 1
+      },
+      "ability": "After you fully execute a maneuver, if there is an enemy ship at range 1, you may remove a disarm token.",
+      "shipAbility": {
+        "name": "Stunt Flyer",
+        "text": "After you reveal a turn [[Turn Left] or [Turn Right]] maneuver, you may spend 2 [Charge] to perform that maneuver as a sideslip."
       }
     },
     {
@@ -109,6 +114,11 @@
       "charges": {
         "value": 2,
         "recovers": 0
+      },
+      "ability": "At the start of the Engagement Phase, if you are stressed, you may spend 1 [Charge]. If you do, you may remove 1 stress token to perform a [Barrel Roll] action.",
+      "shipAbility": {
+        "name": "Vectored Thrusters",
+        "text": "After you perform an action, you may perform a red [Boost] action."
       }
     },
     {
@@ -130,7 +140,12 @@
       "standard": true,
       "extended": true,
       "epic": true,
-      "restricted": 0
+      "restricted": 0,
+      "ability": "While you defend or perform a primary attack, if the attack range is 0-1 and the enemy ship is in your [Front Arc], you may add an [Evade] or [Hit] result.",
+      "shipAbility": {
+        "name": "Modified Ailerons",
+        "text": "Before you reveal your dial, if you are not stressed, you may boost or barrel roll."
+      }
     },
     {
       "id": 747,
@@ -156,6 +171,11 @@
       "charges": {
         "value": 1,
         "recovers": 1
+      },
+      "ability": "After you perform a [Boost] or [Barrel Roll] action, you must spend 1 [Charge], if able. During the Engagement Phase, if your [Charge] is active, treat your initiative value as 3.",
+      "shipAbility": {
+        "name": "Made for Applause",
+        "text": "After you fully execute a blue maneuver, you may perform a [Boost] action. After you fully execute a white maneuver, you may perform a [Barrel Roll] action."
       }
     },
     {
@@ -177,7 +197,12 @@
       "standard": true,
       "extended": true,
       "epic": true,
-      "restricted": 0
+      "restricted": 0,
+      "ability": "While you defend or perform a primary attack, if the speed of your revealed maneuver is 3-4, you may roll 1 additional die.",
+      "shipAbility": {
+        "name": "Made for Speed",
+        "text": "After you perform a [SLAM] action, if you fully executed the maneuver, you may perform a red [Boost] or red [Barrel Roll] action."
+      }
     }
   ]
 }
