@@ -1269,5 +1269,51 @@
     "epic": true,
     "standardLoadoutOnly": true,
     "restricted": 0
+  },
+  {
+    "name": "Crosshair",
+    "limited": 1,
+    "xws": "crosshair-specialoperatives",
+    "sides": [
+      {
+        "title": "Crosshair",
+        "type": "Gunner",
+        "slots": [
+          "Gunner"
+        ],
+        "charges": {
+          "value": 2,
+          "recovers": 1
+        }
+      }
+    ],
+    "standard": true,
+    "extended": true,
+    "epic": true,
+    "restricted": 0,
+    "cost": {
+      "value": 11
+    }
+  },
+  {
+    "name": "Wrecker",
+    "limited": 1,
+    "xws": "wrecker-specialoperatives",
+    "sides": [
+      {
+        "title": "Wrecker",
+        "type": "Gunner",
+        "slots": [
+          "Gunner"
+        ]
+      }
+    ],
+    "standard": true,
+    "extended": true,
+    "epic": true,
+    "restricted": 0,
+    "cost": {
+      "value": 3
+    }
   }
 ]

@@ -469,7 +469,7 @@
       "image": "https://infinitearenas.com/xw2/images/pilots/temminwexley.png",
       "artwork": "https://infinitearenas.com/xw2/images/artwork/pilots/temminwexley.png",
       "cost": 12,
-      "loadout": 11,
+      "loadout": 12,
       "slots": [
         "Astromech",
         "Modification",
@@ -595,7 +595,7 @@
       "standard": true,
       "extended": true,
       "cost": 13,
-      "loadout": 17,
+      "loadout": 19,
       "slots": [
         "Astromech",
         "Modification",

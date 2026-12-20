@@ -154,8 +154,8 @@
       },
       "standard": true,
       "extended": true,
-      "cost": 11,
-      "loadout": 17,
+      "cost": 10,
+      "loadout": 12,
       "slots": [
         "Astromech",
         "Turret",
@@ -191,7 +191,7 @@
       "standard": true,
       "extended": true,
       "cost": 11,
-      "loadout": 15,
+      "loadout": 18,
       "slots": [
         "Astromech",
         "Turret",
@@ -227,7 +227,7 @@
       "standard": true,
       "extended": true,
       "cost": 10,
-      "loadout": 10,
+      "loadout": 13,
       "slots": [
         "Astromech",
         "Turret",
@@ -297,7 +297,7 @@
       "standard": true,
       "extended": true,
       "cost": 11,
-      "loadout": 18,
+      "loadout": 20,
       "slots": [
         "Astromech",
         "Turret",

@@ -376,7 +376,7 @@
       }
     ],
     "cost": {
-      "value": 2
+      "value": 0
     },
     "restrictions": [
       {
@@ -2884,5 +2884,48 @@
       }
     ],
     "restricted": 0
+  },
+  {
+    "name": "The Marauder",
+    "limited": 1,
+    "xws": "themarauder-specialoperatives",
+    "sides": [
+      {
+        "title": "The Marauder",
+        "type": "Title",
+        "slots": [
+          "Title"
+        ]
+      }
+    ],
+    "standard": false,
+    "extended": false,
+    "epic": true,
+    "restricted": 0,
+    "cost": {
+      "value": 0
+    }
+  },
+  {
+    "name": "Lapiz Cutter",
+    "limited": 1,
+    "xws": "lapizcutter-specialoperatives",
+    "sides": [
+      {
+        "title": "Lapiz Cutter",
+        "type": "Title",
+        "slots": [
+          "Title",
+          "Tactical Relay"
+        ]
+      }
+    ],
+    "standard": false,
+    "extended": false,
+    "epic": true,
+    "restricted": 0,
+    "cost": {
+      "value": 0
+    }
   }
 ]

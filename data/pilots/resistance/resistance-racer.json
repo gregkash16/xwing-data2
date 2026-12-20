@@ -60,5 +60,124 @@
       "type": "SLAM"
     }
   ],
-  "pilots": []
+  "pilots": [
+    {
+      "id": 744,
+      "name": "Bo Keevil",
+      "initiative": 4,
+      "limited": 1,
+      "cost": 8,
+      "loadout": 6,
+      "xws": "bokeevil-specialoperatives",
+      "slots": [
+        "Talent",
+        "Missile",
+        "Astromech",
+        "Tech",
+        "Modification",
+        "Modification"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0,
+      "charges": {
+        "value": 2,
+        "recovers": 1
+      }
+    },
+    {
+      "id": 745,
+      "name": "Freya Fenris",
+      "initiative": 4,
+      "limited": 1,
+      "cost": 9,
+      "loadout": 10,
+      "xws": "freyafenris-specialoperatives",
+      "slots": [
+        "Talent",
+        "Missile",
+        "Astromech",
+        "Tech",
+        "Modification",
+        "Modification"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0,
+      "charges": {
+        "value": 2,
+        "recovers": 0
+      }
+    },
+    {
+      "id": 746,
+      "name": "Griff Halloran",
+      "initiative": 4,
+      "limited": 1,
+      "cost": 11,
+      "loadout": 10,
+      "xws": "griffhalloran-specialoperatives",
+      "slots": [
+        "Talent",
+        "Missile",
+        "Astromech",
+        "Tech",
+        "Modification",
+        "Modification"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0
+    },
+    {
+      "id": 747,
+      "name": "Hype Fazon",
+      "initiative": 6,
+      "limited": 1,
+      "cost": 12,
+      "loadout": 24,
+      "xws": "hypefazon-specialoperatives",
+      "slots": [
+        "Talent",
+        "Talent",
+        "Missile",
+        "Astromech",
+        "Tech",
+        "Modification",
+        "Modification"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0,
+      "charges": {
+        "value": 1,
+        "recovers": 1
+      }
+    },
+    {
+      "id": 748,
+      "name": "Torra Doza",
+      "initiative": 5,
+      "limited": 1,
+      "cost": 10,
+      "loadout": 8,
+      "xws": "torradoza-specialoperatives",
+      "slots": [
+        "Talent",
+        "Missile",
+        "Astromech",
+        "Tech",
+        "Modification",
+        "Modification"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0
+    }
+  ]
 }

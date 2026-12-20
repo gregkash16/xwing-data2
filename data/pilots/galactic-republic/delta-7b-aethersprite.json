@@ -101,7 +101,7 @@
         "Jedi",
         "Light Side"
       ],
-      "loadout": 4,
+      "loadout": 6,
       "extended": true,
       "restricted": 0,
       "id": 532
@@ -179,7 +179,7 @@
         "Jedi",
         "Light Side"
       ],
-      "loadout": 8,
+      "loadout": 10,
       "extended": true,
       "restricted": 0,
       "id": 525
@@ -206,7 +206,7 @@
       },
       "standard": false,
       "epic": true,
-      "cost": 13,
+      "cost": 12,
       "slots": [
         "Force Power",
         "Modification",
@@ -218,7 +218,7 @@
         "Jedi",
         "Light Side"
       ],
-      "loadout": 8,
+      "loadout": 6,
       "extended": true,
       "restricted": 0,
       "id": 526
@@ -257,7 +257,7 @@
         "Jedi",
         "Light Side"
       ],
-      "loadout": 9,
+      "loadout": 8,
       "extended": true,
       "restricted": 0,
       "id": 527

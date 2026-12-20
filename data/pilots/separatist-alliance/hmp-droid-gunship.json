@@ -203,7 +203,7 @@
       "caption": "Atmospheric Attack Module",
       "initiative": 3,
       "cost": 10,
-      "loadout": 9,
+      "loadout": 11,
       "slots": [
         "Missile",
         "Missile",
@@ -242,7 +242,7 @@
       "standard": true,
       "extended": true,
       "cost": 10,
-      "loadout": 11,
+      "loadout": 12,
       "slots": [
         "Missile",
         "Missile",

@@ -1233,7 +1233,7 @@
       }
     ],
     "cost": {
-      "value": 8
+      "value": 10
     },
     "restrictions": [
       {
@@ -1342,7 +1342,7 @@
       }
     ],
     "cost": {
-      "value": 7
+      "value": 9
     },
     "restrictions": [
       {
@@ -3932,7 +3932,7 @@
     "xws": "korkiekryze",
     "limited": 1,
     "cost": {
-      "value": 5
+      "value": 7
     },
     "sides": [
       {
@@ -4417,7 +4417,7 @@
       }
     ],
     "cost": {
-      "value": 8
+      "value": 9
     },
     "restrictions": [
       {
@@ -4490,7 +4490,7 @@
       }
     ],
     "cost": {
-      "value": 8
+      "value": 9
     },
     "restrictions": [
       {
@@ -4563,7 +4563,7 @@
       }
     ],
     "cost": {
-      "value": 8
+      "value": 9
     },
     "restrictions": [
       {
@@ -4636,7 +4636,7 @@
       }
     ],
     "cost": {
-      "value": 8
+      "value": 9
     },
     "restrictions": [
       {
@@ -4709,7 +4709,7 @@
       }
     ],
     "cost": {
-      "value": 8
+      "value": 9
     },
     "restrictions": [
       {
@@ -5333,5 +5333,237 @@
     "restricted": 0,
     "standard": false,
     "extended": false
+  },
+  {
+    "name": "Echo",
+    "limited": 1,
+    "xws": "echo-specialoperatives",
+    "sides": [
+      {
+        "title": "Echo",
+        "type": "Crew",
+        "slots": [
+          "Crew"
+        ],
+        "charges": {
+          "value": 2,
+          "recovers": 1
+        }
+      }
+    ],
+    "standard": true,
+    "extended": true,
+    "epic": true,
+    "restricted": 0,
+    "cost": {
+      "value": 6
+    }
+  },
+  {
+    "name": "Gonky",
+    "limited": 1,
+    "xws": "gonky-specialoperatives",
+    "sides": [
+      {
+        "title": "Gonky",
+        "type": "Crew",
+        "slots": [
+          "Crew"
+        ],
+        "charges": {
+          "value": 2,
+          "recovers": 1
+        }
+      }
+    ],
+    "standard": true,
+    "extended": true,
+    "epic": true,
+    "restricted": 0,
+    "cost": {
+      "value": 8
+    }
+  },
+  {
+    "name": "Hunter",
+    "limited": 1,
+    "xws": "hunter-specialoperatives",
+    "sides": [
+      {
+        "title": "Hunter",
+        "type": "Crew",
+        "slots": [
+          "Crew"
+        ]
+      }
+    ],
+    "standard": true,
+    "extended": true,
+    "epic": true,
+    "restricted": 0,
+    "cost": {
+      "value": 5
+    }
+  },
+  {
+    "name": "Omega",
+    "limited": 1,
+    "xws": "omega-specialoperatives",
+    "sides": [
+      {
+        "title": "Omega",
+        "type": "Crew",
+        "slots": [
+          "Crew"
+        ],
+        "charges": {
+          "value": 2,
+          "recovers": 0
+        }
+      }
+    ],
+    "standard": true,
+    "extended": true,
+    "epic": true,
+    "restricted": 0,
+    "cost": {
+      "value": 5
+    }
+  },
+  {
+    "name": "Tech",
+    "limited": 1,
+    "xws": "tech-specialoperatives",
+    "sides": [
+      {
+        "title": "Tech",
+        "type": "Crew",
+        "slots": [
+          "Crew"
+        ]
+      }
+    ],
+    "standard": true,
+    "extended": true,
+    "epic": true,
+    "restricted": 0,
+    "cost": {
+      "value": 7
+    }
+  },
+  {
+    "name": "Admiral Trench",
+    "limited": 1,
+    "xws": "admiraltrench-specialoperatives",
+    "sides": [
+      {
+        "title": "Admiral Trench",
+        "type": "Crew",
+        "slots": [
+          "Crew",
+          "Crew"
+        ],
+        "charges": {
+          "value": 2,
+          "recovers": 1
+        }
+      }
+    ],
+    "standard": true,
+    "extended": true,
+    "epic": true,
+    "restricted": 0,
+    "cost": {
+      "value": 6
+    }
+  },
+  {
+    "name": "Nute Gunray",
+    "limited": 1,
+    "xws": "nutegunray-specialoperatives",
+    "sides": [
+      {
+        "title": "Nute Gunray",
+        "type": "Crew",
+        "slots": [
+          "Crew"
+        ]
+      }
+    ],
+    "standard": true,
+    "extended": true,
+    "epic": true,
+    "restricted": 0,
+    "cost": {
+      "value": 3
+    }
+  },
+  {
+    "name": "Poggle the Lesser",
+    "limited": 1,
+    "xws": "pogglethelesser-specialoperatives",
+    "sides": [
+      {
+        "title": "Poggle the Lesser",
+        "type": "Crew",
+        "slots": [
+          "Crew",
+          "Crew"
+        ]
+      }
+    ],
+    "standard": true,
+    "extended": true,
+    "epic": true,
+    "restricted": 0,
+    "cost": {
+      "value": 4
+    }
+  },
+  {
+    "name": "Rune Haako",
+    "limited": 1,
+    "xws": "runehaako-specialoperatives",
+    "sides": [
+      {
+        "title": "Rune Haako",
+        "type": "Crew",
+        "slots": [
+          "Crew"
+        ]
+      }
+    ],
+    "standard": true,
+    "extended": true,
+    "epic": true,
+    "restricted": 0,
+    "cost": {
+      "value": 2
+    }
+  },
+  {
+    "name": "Wat Tambor",
+    "limited": 1,
+    "xws": "wattambor-specialoperatives",
+    "sides": [
+      {
+        "title": "Wat Tambor",
+        "type": "Crew",
+        "slots": [
+          "Crew"
+        ],
+        "charges": {
+          "value": 2,
+          "recovers": 0
+        }
+      }
+    ],
+    "standard": true,
+    "extended": true,
+    "epic": true,
+    "restricted": 0,
+    "cost": {
+      "value": 8
+    }
   }
 ]

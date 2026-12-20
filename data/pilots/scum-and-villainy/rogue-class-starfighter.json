@@ -89,7 +89,7 @@
       "initiative": 4,
       "limited": 1,
       "cost": 12,
-      "loadout": 20,
+      "loadout": 16,
       "xws": "cadbane",
       "slots": [
         "Cannon",
@@ -161,7 +161,7 @@
       "initiative": 1,
       "limited": 1,
       "cost": 10,
-      "loadout": 12,
+      "loadout": 14,
       "xws": "nomlumb-rogueclassstarfighter",
       "slots": [
         "Cannon",
@@ -220,8 +220,8 @@
       "caption": "Hard to Kill",
       "initiative": 5,
       "limited": 1,
-      "cost": 11,
-      "loadout": 13,
+      "cost": 13,
+      "loadout": 17,
       "xws": "durge",
       "slots": [
         "Cannon",

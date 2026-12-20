@@ -85,7 +85,7 @@
       }
     ],
     "cost": {
-      "value": 7
+      "value": 9
     },
     "standard": false,
     "extended": true,
@@ -207,7 +207,7 @@
       }
     ],
     "cost": {
-      "value": 6
+      "value": 8
     },
     "standard": false,
     "extended": true,
@@ -630,8 +630,8 @@
           "Small"
         ],
         "action": {
-            "type": "Lock",
-            "difficulty": "White"
+          "type": "Lock",
+          "difficulty": "White"
         },
         "factions": [
           "rebelalliance",
@@ -665,7 +665,7 @@
       }
     ],
     "cost": {
-      "value": 3
+      "value": 4
     },
     "standard": true,
     "extended": true,
@@ -801,7 +801,7 @@
       }
     ],
     "cost": {
-      "value": 7
+      "value": 9
     },
     "standard": false,
     "extended": true,
@@ -951,7 +951,7 @@
       }
     ],
     "cost": {
-      "value": 8
+      "value": 10
     },
     "standard": true,
     "extended": true,

@@ -55,5 +55,107 @@
       "type": "Coordinate"
     }
   ],
-  "pilots": []
+  "pilots": [
+    {
+      "id": 758,
+      "name": "General Grievous",
+      "initiative": 4,
+      "limited": 1,
+      "cost": 10,
+      "loadout": 15,
+      "xws": "generalgrievous-specialoperatives",
+      "slots": [
+        "Talent",
+        "Crew",
+        "Tactical Relay",
+        "Modification"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0
+    },
+    {
+      "id": 759,
+      "name": "Kalani",
+      "initiative": 1,
+      "limited": 1,
+      "cost": 8,
+      "loadout": 9,
+      "xws": "kalani-specialoperatives",
+      "slots": [
+        "Crew",
+        "Crew",
+        "Modification"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0,
+      "keywords": [
+        "Droid"
+      ],
+      "charges": {
+        "value": 2,
+        "recovers": 0
+      }
+    },
+    {
+      "id": 760,
+      "name": "Nute Gunray",
+      "initiative": 3,
+      "limited": 1,
+      "cost": 8,
+      "loadout": 7,
+      "xws": "nutegunray-specialoperatives",
+      "slots": [
+        "Talent",
+        "Crew",
+        "Tactical Relay",
+        "Modification",
+        "Title"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0
+    },
+    {
+      "id": 761,
+      "name": "Nuvo Vindi",
+      "initiative": 3,
+      "limited": 1,
+      "cost": 7,
+      "loadout": 4,
+      "xws": "nuvovindi-specialoperatives",
+      "slots": [
+        "Crew",
+        "Illicit",
+        "Modification"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0
+    },
+    {
+      "id": 762,
+      "name": "Rune Haako",
+      "initiative": 1,
+      "limited": 1,
+      "cost": 9,
+      "loadout": 9,
+      "xws": "runehaako-specialoperatives",
+      "slots": [
+        "Crew",
+        "Tactical Relay",
+        "Modification",
+        "Title"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0
+    }
+  ]
 }

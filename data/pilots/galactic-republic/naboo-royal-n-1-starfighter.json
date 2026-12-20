@@ -72,7 +72,7 @@
       "standard": true,
       "extended": true,
       "cost": 9,
-      "loadout": 9,
+      "loadout": 10,
       "slots": [
         "Talent",
         "Astromech",
@@ -178,8 +178,8 @@
       },
       "standard": true,
       "extended": true,
-      "cost": 10,
-      "loadout": 16,
+      "cost": 9,
+      "loadout": 13,
       "slots": [
         "Talent",
         "Astromech",
@@ -209,7 +209,7 @@
       "standard": true,
       "extended": true,
       "cost": 7,
-      "loadout": 3,
+      "loadout": 4,
       "slots": [
         "Talent",
         "Astromech",
@@ -242,7 +242,7 @@
       ],
       "ability": "Setup: After placing forces, assign the Decoyed condition to 1 friendly ship other than Naboo Handmaiden.",
       "cost": 8,
-      "loadout": 4,
+      "loadout": 5,
       "slots": [
         "Talent",
         "Astromech",

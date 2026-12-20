@@ -176,7 +176,7 @@
       "standard": true,
       "extended": true,
       "cost": 11,
-      "loadout": 11,
+      "loadout": 13,
       "slots": [
         "Gunner",
         "Tech",
@@ -210,7 +210,7 @@
       "standard": true,
       "extended": true,
       "cost": 11,
-      "loadout": 13,
+      "loadout": 16,
       "slots": [
         "Gunner",
         "Tech",

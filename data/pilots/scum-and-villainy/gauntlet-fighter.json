@@ -79,7 +79,7 @@
         "value": 3,
         "recovers": 1
       },
-      "cost": 18,
+      "cost": 19,
       "loadout": 18,
       "initiative": 5,
       "limited": 1,
@@ -142,7 +142,7 @@
       "xws": "shadowcollectiveoperator",
       "name": "Shadow Collective Operator",
       "image": "https://infinitearenas.com/xw2/images/pilots/shadowcollectiveoperator.png",
-      "cost": 15,
+      "cost": 16,
       "loadout": 18,
       "initiative": 1,
       "limited": 0,

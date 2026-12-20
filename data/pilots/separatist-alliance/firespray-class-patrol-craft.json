@@ -118,8 +118,8 @@
         "value": 4,
         "recovers": 0
       },
-      "cost": 18,
-      "loadout": 12,
+      "cost": 19,
+      "loadout": 14,
       "image": "https://infinitearenas.com/xw2/images/pilots/zamwesell.png",
       "artwork": "https://infinitearenas.com/xw2/images/artwork/pilots/zamwesell.png",
       "slots": [
@@ -209,7 +209,7 @@
         "recovers": 1
       },
       "cost": 17,
-      "loadout": 10,
+      "loadout": 9,
       "artwork": "https://infinitearenas.com/xw2/images/artwork/pilots/aurrasing.png",
       "image": "https://infinitearenas.com/xw2/images/pilots/aurrasing.png",
       "slots": [

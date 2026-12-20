@@ -62,5 +62,74 @@
       "type": "Reinforce"
     }
   ],
-  "pilots": []
+  "pilots": [
+    {
+      "id": 755,
+      "name": "Hunter",
+      "initiative": 3,
+      "limited": 1,
+      "cost": 14,
+      "loadout": 16,
+      "xws": "hunter-specialoperatives",
+      "slots": [
+        "Crew",
+        "Crew",
+        "Gunner",
+        "Modification",
+        "Title"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0,
+      "charges": {
+        "value": 3,
+        "recovers": 1
+      }
+    },
+    {
+      "id": 756,
+      "name": "Tech",
+      "initiative": 4,
+      "limited": 1,
+      "cost": 15,
+      "loadout": 16,
+      "xws": "tech-specialoperatives",
+      "slots": [
+        "Crew",
+        "Crew",
+        "Gunner",
+        "Modification",
+        "Title"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0,
+      "charges": {
+        "value": 2,
+        "recovers": 1
+      }
+    },
+    {
+      "id": 757,
+      "name": "Wrecker",
+      "initiative": 2,
+      "limited": 1,
+      "cost": 13,
+      "loadout": 13,
+      "xws": "wrecker-specialoperatives",
+      "slots": [
+        "Crew",
+        "Crew",
+        "Gunner",
+        "Modification",
+        "Title"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0
+    }
+  ]
 }

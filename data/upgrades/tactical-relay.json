@@ -216,5 +216,30 @@
       }
     ],
     "restricted": 0
+  },
+  {
+    "name": "Sarnath",
+    "limited": 1,
+    "xws": "sarnath-specialoperatives",
+    "sides": [
+      {
+        "title": "Sarnath",
+        "type": "Tactical Relay",
+        "slots": [
+          "Tactical Relay"
+        ],
+        "charges": {
+          "value": 3,
+          "recovers": 1
+        }
+      }
+    ],
+    "standard": true,
+    "extended": true,
+    "epic": true,
+    "restricted": 0,
+    "cost": {
+      "value": 4
+    }
   }
 ]

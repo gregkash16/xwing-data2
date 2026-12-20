@@ -62,5 +62,30 @@
       "type": "Reinforce"
     }
   ],
-  "pilots": []
+  "pilots": [
+    {
+      "id": 743,
+      "name": "Omega",
+      "initiative": 1,
+      "limited": 1,
+      "cost": 14,
+      "loadout": 14,
+      "xws": "omega-specialoperatives",
+      "slots": [
+        "Crew",
+        "Crew",
+        "Gunner",
+        "Modification",
+        "Title"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0,
+      "charges": {
+        "value": 2,
+        "recovers": 1
+      }
+    }
+  ]
 }

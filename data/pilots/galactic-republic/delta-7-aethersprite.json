@@ -253,8 +253,8 @@
       },
       "standard": true,
       "extended": true,
-      "cost": 10,
-      "loadout": 8,
+      "cost": 11,
+      "loadout": 9,
       "slots": [
         "Force Power",
         "Configuration",
@@ -336,7 +336,7 @@
       "extended": true,
       "image": "https://infinitearenas.com/xw2/images/pilots/ahsokatano.png",
       "cost": 10,
-      "loadout": 8,
+      "loadout": 11,
       "slots": [
         "Force Power",
         "Configuration",
@@ -376,7 +376,7 @@
       "extended": true,
       "image": "https://infinitearenas.com/xw2/images/pilots/barrissoffee.png",
       "cost": 10,
-      "loadout": 10,
+      "loadout": 12,
       "slots": [
         "Force Power",
         "Configuration",

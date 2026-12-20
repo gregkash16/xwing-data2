@@ -70,7 +70,7 @@
       "standard": true,
       "extended": true,
       "cost": 7,
-      "loadout": 9,
+      "loadout": 11,
       "slots": [
         "Crew",
         "Modification",
@@ -138,8 +138,8 @@
       "caption": "Starling",
       "standard": false,
       "extended": true,
-      "cost": 6,
-      "loadout": 5,
+      "cost": 7,
+      "loadout": 8,
       "slots": [
         "Crew",
         "Modification",
@@ -165,7 +165,7 @@
       "standard": true,
       "extended": true,
       "cost": 10,
-      "loadout": 16,
+      "loadout": 23,
       "slots": [
         "Crew",
         "Modification",

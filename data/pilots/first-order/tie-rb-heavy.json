@@ -60,5 +60,138 @@
       "type": "Barrel Roll"
     }
   ],
-  "pilots": []
+  "pilots": [
+    {
+      "id": 749,
+      "name": "\"Disruptor\"",
+      "initiative": 4,
+      "limited": 1,
+      "cost": 11,
+      "loadout": 21,
+      "xws": "disruptor-specialoperatives",
+      "slots": [
+        "Talent",
+        "Cannon",
+        "Cannon",
+        "Gunner",
+        "Tech",
+        "Modification",
+        "Configuration"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0,
+      "charges": {
+        "value": 3,
+        "recovers": 1
+      }
+    },
+    {
+      "id": 750,
+      "name": "Iota Squadron Pilot",
+      "initiative": 1,
+      "limited": 0,
+      "cost": 9,
+      "loadout": 10,
+      "xws": "iotasquadronpilot-specialoperatives",
+      "slots": [
+        "Cannon",
+        "Cannon",
+        "Gunner",
+        "Tech",
+        "Modification",
+        "Configuration"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0
+    },
+    {
+      "id": 751,
+      "name": "\"Pulse\"",
+      "initiative": 3,
+      "limited": 1,
+      "cost": 10,
+      "loadout": 11,
+      "xws": "pulse-specialoperatives",
+      "slots": [
+        "Cannon",
+        "Cannon",
+        "Gunner",
+        "Tech",
+        "Modification",
+        "Configuration"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0
+    },
+    {
+      "id": 752,
+      "name": "\"Screech\"",
+      "initiative": 1,
+      "limited": 1,
+      "cost": 10,
+      "loadout": 18,
+      "xws": "screech-specialoperatives",
+      "slots": [
+        "Cannon",
+        "Cannon",
+        "Gunner",
+        "Tech",
+        "Modification",
+        "Configuration"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0
+    },
+    {
+      "id": 753,
+      "name": "\"Thunderclap\"",
+      "initiative": 2,
+      "limited": 1,
+      "cost": 11,
+      "loadout": 18,
+      "xws": "thunderclap-specialoperatives",
+      "slots": [
+        "Cannon",
+        "Cannon",
+        "Gunner",
+        "Tech",
+        "Modification",
+        "Configuration"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0
+    },
+    {
+      "id": 754,
+      "name": "\"Tormentor\" ",
+      "initiative": 5,
+      "limited": 1,
+      "cost": 13,
+      "loadout": 22,
+      "xws": "tormentor-specialoperatives",
+      "slots": [
+        "Talent",
+        "Cannon",
+        "Cannon",
+        "Gunner",
+        "Tech",
+        "Modification",
+        "Configuration"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0
+    }
+  ]
 }

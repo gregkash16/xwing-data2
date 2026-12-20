@@ -72,7 +72,7 @@
       "standard": true,
       "extended": true,
       "cost": 11,
-      "loadout": 13,
+      "loadout": 15,
       "slots": [
         "Astromech",
         "Crew",
@@ -129,7 +129,7 @@
       "standard": true,
       "extended": true,
       "cost": 9,
-      "loadout": 12,
+      "loadout": 14,
       "slots": [
         "Astromech",
         "Crew",

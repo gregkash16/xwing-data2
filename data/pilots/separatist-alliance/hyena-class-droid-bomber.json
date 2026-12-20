@@ -109,8 +109,8 @@
       "image": "https://infinitearenas.com/xw2/images/pilots/bombardmentdrone.png",
       "standard": true,
       "extended": true,
-      "cost": 9,
-      "loadout": 9,
+      "cost": 8,
+      "loadout": 7,
       "slots": [
         "Modification",
         "Payload",
@@ -138,7 +138,7 @@
       "standard": true,
       "extended": true,
       "cost": 9,
-      "loadout": 12,
+      "loadout": 13,
       "slots": [
         "Modification",
         "Payload",
@@ -201,8 +201,8 @@
       },
       "standard": true,
       "extended": true,
-      "cost": 9,
-      "loadout": 14,
+      "cost": 8,
+      "loadout": 11,
       "slots": [
         "Modification",
         "Payload",

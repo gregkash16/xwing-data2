@@ -112,7 +112,7 @@
       "caption": "Vigilant Tracker",
       "initiative": 2,
       "cost": 10,
-      "loadout": 5,
+      "loadout": 6,
       "charges": {
         "value": 2,
         "recovers": 1
@@ -150,8 +150,8 @@
       "xws": "warthog",
       "caption": "Veteran of Kadavo",
       "initiative": 3,
-      "cost": 12,
-      "loadout": 13,
+      "cost": 13,
+      "loadout": 16,
       "charges": {
         "value": 2,
         "recovers": 1
@@ -229,7 +229,7 @@
       "caption": "CT-1127/549",
       "initiative": 2,
       "cost": 12,
-      "loadout": 12,
+      "loadout": 13,
       "charges": {
         "value": 2,
         "recovers": 1
