@@ -158,6 +158,94 @@ class YasbCardsTest(unittest.TestCase):
         self.assertEqual(len(vader), 1)
         self.assertEqual(vader[0]["points"], 17)
 
+    def test_release_diff_matches_entry_with_dropped_faction(self):
+        old = """
+        {
+            name: "Marauder"
+            id: 153
+            slot: "Title"
+            unique: true
+            faction: "Scum and Villainy"
+            ship: "Firespray-class Patrol Craft"
+            points: 2
+        }
+        {
+            name: "Slave I"
+            id: 154
+            slot: "Title"
+            unique: true
+            faction: "Scum and Villainy"
+            ship: "Firespray-class Patrol Craft"
+            points: 10
+        }
+        """
+        new = """
+        {
+            name: "Marauder"
+            id: 153
+            slot: "Title"
+            unique: true
+            restrictions: [["IsPilot", ["Kath Scarlet"]]]
+            ship: "Firespray-class Patrol Craft"
+            points: 0
+        }
+        {
+            name: "Slave I"
+            id: 154
+            slot: "Title"
+            unique: true
+            restrictions: [["IsPilot", ["Boba Fett"]]]
+            ship: "Firespray-class Patrol Craft"
+            points: 10
+        }
+        """
+        changes = yasb.release_diff(old, new)
+        self.assertEqual(len(changes), 1)
+        self.assertEqual(changes[0]["name"], "Marauder")
+        self.assertEqual(changes[0]["change_type"], "updated")
+        self.assertEqual(changes[0]["previous_points"], 2)
+        self.assertEqual(changes[0]["points"], 0)
+        self.assertEqual(yasb.release_removals(old, new), [])
+
+    def test_dropped_faction_does_not_collapse_ambiguous_cards(self):
+        old = """
+        {
+            name: "Shared Title"
+            id: 1
+            slot: "Title"
+            unique: true
+            faction: "Rebel Alliance"
+            ship: "Shared Ship"
+            points: 2
+        }
+        {
+            name: "Shared Title"
+            id: 2
+            slot: "Title"
+            unique: true
+            faction: "Galactic Empire"
+            ship: "Shared Ship"
+            points: 3
+        }
+        """
+        new = """
+        {
+            name: "Shared Title"
+            id: 1
+            slot: "Title"
+            unique: true
+            ship: "Shared Ship"
+            points: 0
+        }
+        """
+        changes = yasb.release_diff(old, new)
+        self.assertEqual(len(changes), 1)
+        self.assertEqual(changes[0]["change_type"], "added")
+        removals = yasb.release_removals(old, new)
+        self.assertEqual(len(removals), 2)
+        self.assertEqual({entry["faction"] for entry in removals},
+                         {"Rebel Alliance", "Galactic Empire"})
+
 
 if __name__ == "__main__":
     unittest.main()

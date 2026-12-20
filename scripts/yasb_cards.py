@@ -257,6 +257,58 @@ def entry_identity(entry: dict) -> str:
     )
 
 
+def _base_identity(entry: dict) -> str:
+    """Identity without faction, for cards whose new entry drops the field."""
+    return "|".join(
+        [
+            entry["kind"],
+            normalize(entry["name"]),
+            normalize(entry["ship"]),
+            normalize(entry["slot"]),
+        ]
+    )
+
+
+def _pair_entries(
+    old_entries: list[dict], new_entries: list[dict]
+) -> tuple[list[int | None], set[int]]:
+    """Pair each new entry with its old counterpart.
+
+    YASB 2.2 omitted ``faction`` on some existing ship-specific upgrades while
+    keeping the same kind/name/ship/slot. Match those updates only when the
+    factionless base identity is unique on both sides, so genuinely different
+    cards are never collapsed together.
+    """
+    old_by_identity: dict[str, list[int]] = defaultdict(list)
+    old_by_base: dict[str, list[int]] = defaultdict(list)
+    new_base_counts = Counter(_base_identity(entry) for entry in new_entries)
+    for index, entry in enumerate(old_entries):
+        old_by_identity[entry_identity(entry)].append(index)
+        old_by_base[_base_identity(entry)].append(index)
+
+    pairs: list[int | None] = [None] * len(new_entries)
+    used: set[int] = set()
+    for index, entry in enumerate(new_entries):
+        candidates = old_by_identity.get(entry_identity(entry), [])
+        if len(candidates) == 1 and candidates[0] not in used:
+            pairs[index] = candidates[0]
+            used.add(candidates[0])
+
+    for index, entry in enumerate(new_entries):
+        if pairs[index] is not None or normalize(entry.get("faction")):
+            continue
+        base = _base_identity(entry)
+        candidates = old_by_base.get(base, [])
+        if (
+            new_base_counts[base] == 1
+            and len(candidates) == 1
+            and candidates[0] not in used
+        ):
+            pairs[index] = candidates[0]
+            used.add(candidates[0])
+    return pairs, used
+
+
 def release_diff(old_text: str, new_text: str) -> list[dict]:
     """Points/loadout changes and brand-new cards between two YASB commits.
 
@@ -264,11 +316,12 @@ def release_diff(old_text: str, new_text: str) -> list[dict]:
     ``"added"`` so callers can update existing cards and add genuinely new
     ones without silently dropping additions.
     """
-    old_entries = {entry_identity(entry): entry for entry in parse_yasb(old_text)}
+    old_entries = parse_yasb(old_text)
     new_entries = parse_yasb(new_text)
+    pairs, _used = _pair_entries(old_entries, new_entries)
     changes: list[dict] = []
-    for entry in new_entries:
-        previous = old_entries.get(entry_identity(entry))
+    for entry, old_index in zip(new_entries, pairs):
+        previous = old_entries[old_index] if old_index is not None else None
         if not previous:
             item = dict(entry)
             item["change_type"] = "added"
@@ -285,12 +338,13 @@ def release_diff(old_text: str, new_text: str) -> list[dict]:
 
 def release_removals(old_text: str, new_text: str) -> list[dict]:
     """Entries present in the old YASB snapshot but missing from the new one."""
-    old_entries = {entry_identity(entry): entry for entry in parse_yasb(old_text)}
-    new_identities = {entry_identity(entry) for entry in parse_yasb(new_text)}
+    old_entries = parse_yasb(old_text)
+    new_entries = parse_yasb(new_text)
+    _pairs, used = _pair_entries(old_entries, new_entries)
     return [
         dict(entry)
-        for identity, entry in old_entries.items()
-        if identity not in new_identities
+        for index, entry in enumerate(old_entries)
+        if index not in used
     ]
 
 

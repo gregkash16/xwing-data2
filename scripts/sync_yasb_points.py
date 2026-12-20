@@ -49,6 +49,7 @@ from yasb_cards import (
     lookup_upgrade,
     map_upgrade_slot,
     normalize,
+    parse_yasb,
     release_diff,
     release_removals,
 )
@@ -245,7 +246,11 @@ def write_json(path: Path, data) -> None:
     )
 
 
-def apply_pilots(pilots: dict, dry_run: bool) -> tuple[list[str], set[str]]:
+def apply_pilots(
+    pilots: dict,
+    dry_run: bool,
+    allowed_identities: set[str] | None = None,
+) -> tuple[list[str], set[str]]:
     changes: list[str] = []
     matched: set[str] = set()
     for path in sorted((DATA / "pilots").rglob("*.json")):
@@ -257,7 +262,10 @@ def apply_pilots(pilots: dict, dry_run: bool) -> tuple[list[str], set[str]]:
             match = lookup_pilot(pilots, pilot, ship, faction)
             if not match:
                 continue
-            matched.add(entry_identity(match))
+            identity = entry_identity(match)
+            if allowed_identities is not None and identity not in allowed_identities:
+                continue
+            matched.add(identity)
             if (
                 match["points"] is not None
                 and pilot.get("cost") != match["points"]
@@ -280,7 +288,11 @@ def apply_pilots(pilots: dict, dry_run: bool) -> tuple[list[str], set[str]]:
     return changes, matched
 
 
-def apply_upgrades(upgrades: dict, dry_run: bool) -> tuple[list[str], set[str]]:
+def apply_upgrades(
+    upgrades: dict,
+    dry_run: bool,
+    allowed_identities: set[str] | None = None,
+) -> tuple[list[str], set[str]]:
     changes: list[str] = []
     matched: set[str] = set()
     for path in sorted((DATA / "upgrades").glob("*.json")):
@@ -297,7 +309,10 @@ def apply_upgrades(upgrades: dict, dry_run: bool) -> tuple[list[str], set[str]]:
             match = lookup_upgrade(upgrades, upgrade)
             if not match:
                 continue
-            matched.add(entry_identity(match))
+            identity = entry_identity(match)
+            if allowed_identities is not None and identity not in allowed_identities:
+                continue
+            matched.add(identity)
             new_cost = match["points"]
             if new_cost is None:
                 continue
@@ -637,6 +652,7 @@ def main() -> int:
     applied_version = None if backfill else current_applied_version()
     release_entries: list[dict] = []
     removals: list[dict] = []
+    snapshot_text: str | None = None
     if not backfill:
         selected = None
         for candidate in candidates:
@@ -664,6 +680,7 @@ def main() -> int:
                 selected = candidate
                 release_entries = candidate_entries
                 removals = candidate_removals
+                snapshot_text = candidate_new
                 break
             # A release-shaped subject with no points/loadout diff (e.g. a
             # card-text follow-up) is not a release; keep looking older.
@@ -715,6 +732,7 @@ def main() -> int:
         new_text = fetch(YASB_RAW.format(sha=sha))
         release_entries = release_diff(old_text, new_text)
         removals = release_removals(old_text, new_text)
+        snapshot_text = new_text
         sanity_errors = release_sanity_errors(
             release_entries, removals, args.max_changes
         )
@@ -731,11 +749,19 @@ def main() -> int:
         )
         return 1
 
+    snapshot_entries = (
+        parse_yasb(snapshot_text) if snapshot_text is not None else release_entries
+    )
+    release_identities = {entry_identity(entry) for entry in release_entries}
     pilot_changes, matched_pilots = apply_pilots(
-        build_pilot_index(release_entries), args.dry_run
+        build_pilot_index(snapshot_entries),
+        args.dry_run,
+        allowed_identities=release_identities,
     )
     upgrade_changes, matched_upgrades = apply_upgrades(
-        build_upgrade_index(release_entries), args.dry_run
+        build_upgrade_index(snapshot_entries),
+        args.dry_run,
+        allowed_identities=release_identities,
     )
     changes = pilot_changes + upgrade_changes
     matched = matched_pilots | matched_upgrades

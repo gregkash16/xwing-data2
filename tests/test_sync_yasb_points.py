@@ -63,6 +63,8 @@ def upgrade_block(
     charge=None,
     recurring=False,
     also_occupies=None,
+    ship=None,
+    faction=None,
 ):
     lines = [
         "{",
@@ -72,6 +74,10 @@ def upgrade_block(
     ]
     if unique:
         lines.append("    unique: true")
+    if faction:
+        lines.append(f'    faction: "{faction}"')
+    if ship:
+        lines.append(f'    ship: "{ship}"')
     if points is not None:
         lines.append(f"    points: {points}")
     if charge is not None:
@@ -641,6 +647,159 @@ class EndToEndSyncTest(unittest.TestCase):
                     data_dir / "pilots" / "rebel-alliance" / "t-65-x-wing.json"
                 ).read_text(),
                 before,
+            )
+
+    def test_dropped_faction_entry_updates_existing_upgrade(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            data_dir = self._write_fixture_tree(base)
+            old_text = upgrade_block(
+                "Old Talent",
+                upgrade_id=2,
+                points=3,
+                unique=False,
+                faction="Scum and Villainy",
+                ship="Firespray-class Patrol Craft",
+            )
+            new_text = upgrade_block(
+                "Old Talent",
+                upgrade_id=2,
+                points=0,
+                unique=False,
+                ship="Firespray-class Patrol Craft",
+            )
+            rc, meta_path, _stdout, stderr = self._run_sync(
+                base, old_text, new_text
+            )
+            self.assertEqual(rc, 0, stderr)
+            meta = json.loads(meta_path.read_text())
+            self.assertTrue(meta["changed"])
+            self.assertEqual(meta["removed_entries"], [])
+            self.assertEqual(meta["blocked_entries"], [])
+            self.assertEqual(meta["upgrade_changes"], 1)
+            self.assertIn("oldtalent: cost 3 -> 0", meta["changes"])
+            upgrades = json.loads(
+                (data_dir / "upgrades" / "talent.json").read_text()
+            )
+            self.assertEqual(upgrades[0]["cost"], {"value": 0})
+
+    def test_variant_cards_only_match_their_own_snapshot_entry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            data_dir = base / "data"
+            pilots_dir = data_dir / "pilots" / "galactic-republic"
+            pilots_dir.mkdir(parents=True)
+            upgrades_dir = data_dir / "upgrades"
+            upgrades_dir.mkdir(parents=True)
+            manifest = {
+                "version": "4.0",
+                "pilots": [
+                    {
+                        "faction": "galacticrepublic",
+                        "ships": [
+                            "data/pilots/galactic-republic/eta-2-actis.json"
+                        ],
+                    }
+                ],
+                "upgrades": [],
+            }
+            (data_dir / "manifest.json").write_text(
+                json.dumps(manifest, indent=2) + "\n"
+            )
+            ship = {
+                "name": "Eta-2 Actis",
+                "xws": "eta2actis",
+                "size": "Small",
+                "faction": "galacticrepublic",
+                "stats": [],
+                "actions": [],
+                "dial": [],
+                "pilots": [
+                    {
+                        "id": 441,
+                        "name": "Anakin Skywalker",
+                        "initiative": 6,
+                        "limited": 1,
+                        "cost": 12,
+                        "loadout": 13,
+                        "xws": "anakinskywalker-eta2actis",
+                        "slots": ["Talent"],
+                        "standard": True,
+                        "extended": True,
+                        "epic": True,
+                        "restricted": 0,
+                    },
+                    {
+                        "id": 574,
+                        "name": "Anakin Skywalker",
+                        "initiative": 6,
+                        "limited": 1,
+                        "cost": 12,
+                        "loadout": 0,
+                        "xws": "anakinskywalker-siegeofcoruscant",
+                        "slots": [],
+                        "standardLoadout": ["malice"],
+                        "standard": True,
+                        "extended": True,
+                        "epic": True,
+                        "restricted": 0,
+                    },
+                ],
+            }
+            (pilots_dir / "eta-2-actis.json").write_text(
+                json.dumps(ship, indent=2) + "\n"
+            )
+            normal_old = pilot_block(
+                "Anakin Skywalker (Eta-2)",
+                pilot_id=441,
+                ship="Eta-2 Actis",
+                faction="Galactic Republic",
+                points=12,
+                loadout=13,
+            )
+            normal_new = pilot_block(
+                "Anakin Skywalker (Eta-2)",
+                pilot_id=441,
+                ship="Eta-2 Actis",
+                faction="Galactic Republic",
+                points=12,
+                loadout=8,
+            )
+            soc = pilot_block(
+                "Anakin Skywalker (SoC)",
+                pilot_id=574,
+                ship="Eta-2 Actis",
+                faction="Galactic Republic",
+                points=12,
+                loadout=0,
+            ).replace(
+                '    name: "Anakin Skywalker (SoC)"\n',
+                '    name: "Anakin Skywalker (SoC)"\n'
+                '    xwsaddon: "siegeofcoruscant"\n',
+            )
+            soc = soc.replace("    loadout: 0\n", "")
+            old_text = "\n".join([normal_old, soc])
+            new_text = "\n".join([normal_new, soc])
+
+            rc, meta_path, _stdout, stderr = self._run_sync(
+                base, old_text, new_text
+            )
+            self.assertEqual(rc, 0, stderr)
+            meta = json.loads(meta_path.read_text())
+            self.assertEqual(meta["pilot_changes"], 1)
+            self.assertEqual(meta["changes"], ["anakinskywalker-eta2actis: loadout 13 -> 8"])
+            pilots = json.loads(
+                (
+                    data_dir
+                    / "pilots"
+                    / "galactic-republic"
+                    / "eta-2-actis.json"
+                ).read_text()
+            )["pilots"]
+            by_xws = {pilot["xws"]: pilot for pilot in pilots}
+            self.assertEqual(by_xws["anakinskywalker-eta2actis"]["loadout"], 8)
+            self.assertEqual(
+                by_xws["anakinskywalker-siegeofcoruscant"]["loadout"], 0
             )
 
     def test_removed_entry_fails_loudly(self):
