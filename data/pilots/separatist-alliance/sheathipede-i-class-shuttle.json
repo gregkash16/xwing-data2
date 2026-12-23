@@ -1,0 +1,170 @@
+{
+  "name": "Sheathipede I-class Shuttle",
+  "xws": "sheathipedeiclassshuttle",
+  "size": "Small",
+  "dial": [
+    "1SR",
+    "1BW",
+    "1FB",
+    "1NW",
+    "2TW",
+    "2BB",
+    "2FB",
+    "2NB",
+    "2YW",
+    "3TR",
+    "3BW",
+    "3FB",
+    "3NW",
+    "3YR",
+    "3KR",
+    "4FR"
+  ],
+  "faction": "separatistalliance",
+  "stats": [
+    {
+      "arc": "Front Arc",
+      "type": "attack",
+      "value": 2
+    },
+    {
+      "arc": "Rear Arc",
+      "type": "attack",
+      "value": 2
+    },
+    {
+      "type": "agility",
+      "value": 2
+    },
+    {
+      "type": "hull",
+      "value": 4
+    },
+    {
+      "type": "shields",
+      "value": 1
+    }
+  ],
+  "actions": [
+    {
+      "difficulty": "White",
+      "type": "Focus"
+    },
+    {
+      "difficulty": "White",
+      "type": "Coordinate"
+    }
+  ],
+  "pilots": [
+    {
+      "id": 758,
+      "name": "General Grievous",
+      "initiative": 4,
+      "limited": 1,
+      "cost": 10,
+      "loadout": 15,
+      "xws": "generalgrievous-specialoperatives",
+      "slots": [
+        "Talent",
+        "Crew",
+        "Tactical Relay",
+        "Modification"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0,
+      "ability": "While you defend or perform an attack, if there is a friendly Droid ship at range 0-1 of the defender, that ship may suffer 1 [Hit]. If it does, you may add 1 [Hit] or 1 [Evade] result."
+    },
+    {
+      "id": 759,
+      "name": "Kalani",
+      "initiative": 1,
+      "limited": 1,
+      "cost": 8,
+      "loadout": 9,
+      "xws": "kalani-specialoperatives",
+      "slots": [
+        "Crew",
+        "Crew",
+        "Modification"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0,
+      "keywords": [
+        "Droid"
+      ],
+      "charges": {
+        "value": 2,
+        "recovers": 0
+      },
+      "ability": "Action: Spend 1 [Charge] and gain 1 stress token to choose an obstacle at range 0-3. Place 1 DRK-1 Probe Droid at range 1 of the chosen obstacle, without overlapping any objects.",
+      "shipAbility": {
+        "name": "Network Crash",
+        "text": "After you are destroyed, all friendly ships with Networked Calculations at range 0-2 gain 1 stress token."
+      }
+    },
+    {
+      "id": 760,
+      "name": "Nute Gunray",
+      "initiative": 3,
+      "limited": 1,
+      "cost": 8,
+      "loadout": 7,
+      "xws": "nutegunray-specialoperatives",
+      "slots": [
+        "Talent",
+        "Crew",
+        "Tactical Relay",
+        "Modification",
+        "Title"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0,
+      "ability": "While you defend or perform an attack, if there are 2 or more friendly calculating ships at range 0-1 of you, you may roll 1 additional die. While you defend, if there are no friendly calculating ships in the attack arc, you cannot modify your dice."
+    },
+    {
+      "id": 761,
+      "name": "Nuvo Vindi",
+      "initiative": 3,
+      "limited": 1,
+      "cost": 7,
+      "loadout": 4,
+      "xws": "nuvovindi-specialoperatives",
+      "slots": [
+        "Crew",
+        "Illicit",
+        "Modification"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0,
+      "ability": "Setup: After placing forces, choose up to 3 friendly Droid ships. Each chosen Droid ship is equipped with a 'Deadman's Switch' upgrade."
+    },
+    {
+      "id": 762,
+      "name": "Rune Haako",
+      "initiative": 1,
+      "limited": 1,
+      "cost": 9,
+      "loadout": 9,
+      "xws": "runehaako-specialoperatives",
+      "slots": [
+        "Crew",
+        "Tactical Relay",
+        "Modification",
+        "Title"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0,
+      "ability": "At the start of the Engagement Phase, you may choose an enemy ship at range 1-2 in your firing arc. That ship may transfer all its green tokens to you. If you don't gain any green tokens this way, you may coordinate."
+    }
+  ]
+}

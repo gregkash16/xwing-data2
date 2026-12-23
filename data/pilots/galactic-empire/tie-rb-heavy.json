@@ -71,8 +71,8 @@
     {
       "uid": "PEM0174",
       "name": "Carida Academy Cadet",
-      "cost": 9,
-      "loadout": 8,
+      "cost": 8,
+      "loadout": 4,
       "initiative": 1,
       "slots": [
         "Cannon",
@@ -102,7 +102,7 @@
     {
       "uid": "PEM0175",
       "name": "Onyx Squadron Sentry",
-      "cost": 10,
+      "cost": 9,
       "loadout": 11,
       "initiative": 3,
       "slots": [
@@ -136,7 +136,7 @@
       "name": "“Rampage”",
       "caption": "Implacable Pursuer",
       "cost": 10,
-      "loadout": 15,
+      "loadout": 18,
       "initiative": 4,
       "limited": 1,
       "slots": [
@@ -169,7 +169,7 @@
       "name": "Lyttan Dree",
       "caption": "Onyx 2",
       "cost": 10,
-      "loadout": 13,
+      "loadout": 16,
       "initiative": 3,
       "limited": 1,
       "slots": [
@@ -201,7 +201,7 @@
       "name": "Flight Leader Ubbel",
       "caption": "Onyx Leader",
       "cost": 12,
-      "loadout": 13,
+      "loadout": 18,
       "initiative": 5,
       "limited": 1,
       "slots": [
@@ -228,6 +228,37 @@
       "epic": true,
       "restricted": 0,
       "id": 599
+    },
+    {
+      "id": 742,
+      "name": "Han Solo",
+      "initiative": 4,
+      "limited": 1,
+      "cost": 12,
+      "loadout": 26,
+      "xws": "hansolo-specialoperatives",
+      "slots": [
+        "Talent",
+        "Talent",
+        "Cannon",
+        "Cannon",
+        "Gunner",
+        "Modification",
+        "Configuration"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0,
+      "charges": {
+        "value": 1,
+        "recovers": 1
+      },
+      "ability": "After you fully execute a maneuver or perform a [Barrel Roll] action, if you are at range 0-1 of an obstacle, you may spend 1 [Charge] to perform an action.",
+      "shipAbility": {
+        "name": "Rotating Cannons",
+        "text": "You can rotate your [Single Turret Arc] indicator only to your [Front Arc] or [Rear Arc]. You must treat the [Front Arc] requirement of your equipped [Cannon] upgrades as [Single Turret Arc]."
+      }
     }
   ],
   "icon": "https://infinitearenas.com/xw2/images/shipicons/galactic-empire/I_TIE_Brute.png"

@@ -215,8 +215,8 @@
       "caption": "Valkyrie 2929",
       "initiative": 4,
       "limited": 1,
-      "cost": 8,
-      "loadout": 12,
+      "cost": 9,
+      "loadout": 21,
       "xws": "hawk-clonez95headhunter",
       "ability": "At the start of the end phase, each friendly ship at range 0-1 that has a revealed maneuver of speed 3-5 may gain 1 strain token to perform a [Barrel Roll] or [Boost] action.",
       "shipAbility": {
@@ -272,8 +272,8 @@
       "name": "Reaper Squadron Scout",
       "initiative": 3,
       "limited": 0,
-      "cost": 8,
-      "loadout": 11,
+      "cost": 7,
+      "loadout": 9,
       "xws": "reapersquadronscout",
       "text": "Despite the Clone Z-95's unglamorous reputation, Reaper Squadron has become legendary for their skill with this fighter in far-flung engagements, such as the skirmish over Castilon.",
       "shipAbility": {

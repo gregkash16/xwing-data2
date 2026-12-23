@@ -73,8 +73,8 @@
       "text": "Designed for the unique physiology of Geonosian pilots, Nantex-class starfighters are capable of maneuvers that would rip most ships—and pilots—apart.",
       "artwork": "https://infinitearenas.com/xw2/images/artwork/pilots/stalgasinhiveguard.png",
       "image": "https://infinitearenas.com/xw2/images/pilots/stalgasinhiveguard.png",
-      "cost": 9,
-      "loadout": 5,
+      "cost": 8,
+      "loadout": 4,
       "slots": [
         "Talent",
         "Modification",

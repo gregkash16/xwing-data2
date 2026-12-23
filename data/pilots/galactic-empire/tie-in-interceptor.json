@@ -66,7 +66,7 @@
       "initiative": 1,
       "limited": 0,
       "cost": 8,
-      "loadout": 1,
+      "loadout": 2,
       "xws": "alphasquadronpilot",
       "text": "Sienar Fleet Systems designed the TIE interceptor with four wing-mounted laser cannons, a dramatic increase in firepower over its predecessors.",
       "image": "https://infinitearenas.com/xw2/images/pilots/alphasquadronpilot.png",
@@ -94,7 +94,7 @@
       "initiative": 4,
       "limited": 0,
       "cost": 9,
-      "loadout": 6,
+      "loadout": 8,
       "xws": "sabersquadronace",
       "text": "Led by Baron Soontir Fel, the pilots of Saber Squadron are among the Empire's best. Their TIE interceptors are marked with red stripes to designate pilots with at least ten confirmed kills.",
       "image": "https://infinitearenas.com/xw2/images/pilots/sabersquadronace.png",
@@ -165,7 +165,6 @@
       },
       "slots": [
         "Talent",
-        "Talent",
         "Modification",
         "Configuration"
       ],
@@ -195,7 +194,7 @@
         "TIE"
       ],
       "cost": 11,
-      "loadout": 9,
+      "loadout": 12,
       "slots": [
         "Talent",
         "Modification",
@@ -286,8 +285,8 @@
       "caption": "Skystrike Superintendent",
       "standard": true,
       "extended": true,
-      "cost": 10,
-      "loadout": 4,
+      "cost": 11,
+      "loadout": 9,
       "slots": [
         "Talent",
         "Modification",
@@ -652,7 +651,7 @@
       "standard": true,
       "extended": true,
       "cost": 12,
-      "loadout": 12,
+      "loadout": 15,
       "slots": [
         "Modification",
         "Configuration",
@@ -795,20 +794,27 @@
     {
       "uid": "PEM0140",
       "name": "Carnor Jax",
+      "caption": "Royal Guard",
       "initiative": 5,
       "limited": 0,
-      "cost": 13,
-      "loadout": 16,
+      "cost": 11,
+      "loadout": 5,
       "xws": "carnorjax-legendsandrelics",
-      "text": "While an enemy ship at range 0-1 in your [Front Arc] defends or performs an attack, before the Roll Attack Dice Step, you may spent 1 [Force]. If you do, that ship's dice cannot be modified.",
+      "ability": "While an enemy ship at range 0-1 in your [Front Arc] defends or performs an attack, before the Roll Attack Dice Step, you may spend 1 [Force]. If you do, that ship's dice cannot be modified.",
       "image": "https://infinitearenas.com/xw2xwa/images/pilots/carnorjax-legendsandrelics.png",
       "shipAbility": {
         "name": "Autothrusters",
         "text": "After you perform an action, you may perform a red [Barrel Roll] or red [Boost] action."
       },
+      "force": {
+        "value": 1,
+        "recovers": 1,
+        "side": [
+          "dark"
+        ]
+      },
       "slots": [
         "Force Power",
-        "Modification",
         "Modification",
         "Configuration"
       ],

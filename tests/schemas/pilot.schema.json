@@ -1,6 +1,10 @@
 {
   "properties": {
+    "uid": { "type": "string" },
+    "id": { "type": "integer", "minimum": 0 },
+    "restricted": { "type": "integer", "minimum": 0 },
     "name": { "type": "string" },
+    "stats": { "type": "array", "items": { "type": "object" } },
     "caption": { "type": "string" },
     "initiative": { "type": "integer", "minimum": 0, "maximum": 8 },
     "engagement": { "type": "integer", "minimum": 0, "maximum": 1 },
@@ -71,6 +75,7 @@
           "Modification",
           "Sensor",
           "Tactical Relay",
+          "Payload",
           "Talent",
           "Team",
           "Tech",
@@ -86,6 +91,7 @@
         "type": "string",
         "enum": [
           "A-wing",
+          "Bad Batch",
           "B-wing",
           "Bounty Hunter",
           "Clone",
@@ -249,7 +255,7 @@
     }
   },
   "required": ["name", "standard", "extended", "epic"],
-  "oneOf": [
+  "anyOf": [
     {"required": ["slots"]},
     {"required": ["standardLoadout"]}
   ],

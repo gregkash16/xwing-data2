@@ -1,0 +1,226 @@
+{
+  "name": "First Order TIE/rb Heavy",
+  "xws": "firstordertierbheavy",
+  "size": "Medium",
+  "dial": [
+    "1TR",
+    "1BW",
+    "1FB",
+    "1NW",
+    "1YR",
+    "2TW",
+    "2BB",
+    "2FB",
+    "2NB",
+    "2YW",
+    "3ER",
+    "3TR",
+    "3BW",
+    "3FW",
+    "3NW",
+    "3YR",
+    "3RR",
+    "4FW"
+  ],
+  "faction": "firstorder",
+  "stats": [
+    {
+      "arc": "Single Turret Arc",
+      "type": "attack",
+      "value": 2
+    },
+    {
+      "type": "agility",
+      "value": 1
+    },
+    {
+      "type": "hull",
+      "value": 6
+    },
+    {
+      "type": "shields",
+      "value": 2
+    }
+  ],
+  "actions": [
+    {
+      "difficulty": "White",
+      "type": "Focus"
+    },
+    {
+      "difficulty": "White",
+      "type": "Reinforce"
+    },
+    {
+      "difficulty": "White",
+      "type": "Lock"
+    },
+    {
+      "difficulty": "Red",
+      "type": "Barrel Roll"
+    }
+  ],
+  "pilots": [
+    {
+      "id": 749,
+      "name": "\"Disruptor\"",
+      "initiative": 4,
+      "limited": 1,
+      "cost": 11,
+      "loadout": 21,
+      "xws": "disruptor-specialoperatives",
+      "slots": [
+        "Talent",
+        "Cannon",
+        "Cannon",
+        "Gunner",
+        "Tech",
+        "Modification",
+        "Configuration"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0,
+      "charges": {
+        "value": 3,
+        "recovers": 1
+      },
+      "ability": "During the System Phase, you may spend 3 [Charge]. While all your [Charge] are inactive, ships at range 0-1 of you cannot be coordinated or gain jam tokens, and ships may not acquire new locks on them.",
+      "shipAbility": {
+        "name": "Automated Cannons",
+        "text": "After you perform an action, you may perform a red [Rotate Arc] action. You can only rotate your [Single Turret Arc] to your [Front Arc] or [Rear Arc]. You must treat the [Front Arc] requirement of your equipped [Cannon] upgrades as [Single Turret Arc]."
+      }
+    },
+    {
+      "id": 750,
+      "name": "Iota Squadron Pilot",
+      "initiative": 1,
+      "limited": 0,
+      "cost": 9,
+      "loadout": 10,
+      "xws": "iotasquadronpilot-specialoperatives",
+      "slots": [
+        "Cannon",
+        "Cannon",
+        "Gunner",
+        "Tech",
+        "Modification",
+        "Configuration"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0,
+      "shipAbility": {
+        "name": "Automated Cannons",
+        "text": "After you perform an action, you may perform a red [Rotate Arc] action. You can only rotate your [Single Turret Arc] to your [Front Arc] or [Rear Arc]. You must treat the [Front Arc] requirement of your equipped [Cannon] upgrades as [Single Turret Arc]."
+      }
+    },
+    {
+      "id": 751,
+      "name": "\"Pulse\"",
+      "initiative": 3,
+      "limited": 1,
+      "cost": 10,
+      "loadout": 11,
+      "xws": "pulse-specialoperatives",
+      "slots": [
+        "Cannon",
+        "Cannon",
+        "Gunner",
+        "Tech",
+        "Modification",
+        "Configuration"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0,
+      "ability": "Before you engage, you may spend 1 reinforce token. If you do, you may perform an action from your action bar.",
+      "shipAbility": {
+        "name": "Automated Cannons",
+        "text": "After you perform an action, you may perform a red [Rotate Arc] action. You can only rotate your [Single Turret Arc] to your [Front Arc] or [Rear Arc]. You must treat the [Front Arc] requirement of your equipped [Cannon] upgrades as [Single Turret Arc]."
+      }
+    },
+    {
+      "id": 752,
+      "name": "\"Screech\"",
+      "initiative": 1,
+      "limited": 1,
+      "cost": 10,
+      "loadout": 18,
+      "xws": "screech-specialoperatives",
+      "slots": [
+        "Cannon",
+        "Cannon",
+        "Gunner",
+        "Tech",
+        "Modification",
+        "Configuration"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0,
+      "ability": "After an enemy ship overlaps you, you may gain 1 strain token. If you do, that ship gains 1 strain token.",
+      "shipAbility": {
+        "name": "Automated Cannons",
+        "text": "After you perform an action, you may perform a red [Rotate Arc] action. You can only rotate your [Single Turret Arc] to your [Front Arc] or [Rear Arc]. You must treat the [Front Arc] requirement of your equipped [Cannon] upgrades as [Single Turret Arc]."
+      }
+    },
+    {
+      "id": 753,
+      "name": "\"Thunderclap\"",
+      "initiative": 2,
+      "limited": 1,
+      "cost": 11,
+      "loadout": 18,
+      "xws": "thunderclap-specialoperatives",
+      "slots": [
+        "Cannon",
+        "Cannon",
+        "Gunner",
+        "Tech",
+        "Modification",
+        "Configuration"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0,
+      "ability": "After you perform a [Cannon] attack, you may gain 1 ion token to perform a bonus primary attack against the same target.",
+      "shipAbility": {
+        "name": "Automated Cannons",
+        "text": "After you perform an action, you may perform a red [Rotate Arc] action. You can only rotate your [Single Turret Arc] to your [Front Arc] or [Rear Arc]. You must treat the [Front Arc] requirement of your equipped [Cannon] upgrades as [Single Turret Arc]."
+      }
+    },
+    {
+      "id": 754,
+      "name": "\"Tormentor\" ",
+      "initiative": 5,
+      "limited": 1,
+      "cost": 13,
+      "loadout": 22,
+      "xws": "tormentor-specialoperatives",
+      "slots": [
+        "Talent",
+        "Cannon",
+        "Cannon",
+        "Gunner",
+        "Tech",
+        "Modification",
+        "Configuration"
+      ],
+      "standard": true,
+      "extended": true,
+      "epic": true,
+      "restricted": 0,
+      "ability": "While you peform a [Cannon] attack, you may treat the [Bullseye Arc] requirement as [Single Turret Arc] for that attack. If you do, treat the range requirement as 2.",
+      "shipAbility": {
+        "name": "Automated Cannons",
+        "text": "After you perform an action, you may perform a red [Rotate Arc] action. You can only rotate your [Single Turret Arc] to your [Front Arc] or [Rear Arc]. You must treat the [Front Arc] requirement of your equipped [Cannon] upgrades as [Single Turret Arc]."
+      }
+    }
+  ]
+}

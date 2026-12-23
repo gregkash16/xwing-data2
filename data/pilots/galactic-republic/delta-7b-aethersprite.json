@@ -101,7 +101,7 @@
         "Jedi",
         "Light Side"
       ],
-      "loadout": 4,
+      "loadout": 6,
       "extended": true,
       "restricted": 0,
       "id": 532
@@ -179,7 +179,7 @@
         "Jedi",
         "Light Side"
       ],
-      "loadout": 8,
+      "loadout": 10,
       "extended": true,
       "restricted": 0,
       "id": 525
@@ -206,7 +206,7 @@
       },
       "standard": false,
       "epic": true,
-      "cost": 13,
+      "cost": 12,
       "slots": [
         "Force Power",
         "Modification",
@@ -218,7 +218,7 @@
         "Jedi",
         "Light Side"
       ],
-      "loadout": 8,
+      "loadout": 6,
       "extended": true,
       "restricted": 0,
       "id": 526
@@ -257,7 +257,7 @@
         "Jedi",
         "Light Side"
       ],
-      "loadout": 9,
+      "loadout": 8,
       "extended": true,
       "restricted": 0,
       "id": 527
@@ -439,8 +439,8 @@
       "extended": true,
       "artwork": "https://infinitearenas.com/xw2/images/artwork/pilots/adigallia.png",
       "image": "https://infinitearenas.com/xw2/images/pilots/adigallia-delta7baethersprite.png",
-      "cost": 13,
-      "loadout": 7,
+      "cost": 14,
+      "loadout": 9,
       "slots": [
         "Force Power",
         "Modification",

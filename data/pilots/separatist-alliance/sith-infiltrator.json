@@ -122,7 +122,7 @@
       "standard": true,
       "extended": true,
       "cost": 14,
-      "loadout": 8,
+      "loadout": 10,
       "slots": [
         "Crew",
         "Crew",
@@ -154,7 +154,7 @@
       "standard": true,
       "extended": true,
       "cost": 12,
-      "loadout": 6,
+      "loadout": 10,
       "slots": [
         "Crew",
         "Crew",
@@ -172,7 +172,7 @@
       "uid": "PSA0720",
       "name": "0-66",
       "xws": "066",
-      "cost": 12,
+      "cost": 11,
       "loadout": 7,
       "slots": [
         "Crew",

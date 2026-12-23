@@ -85,7 +85,7 @@
       }
     ],
     "cost": {
-      "value": 7
+      "value": 9
     },
     "standard": false,
     "extended": true,
@@ -207,7 +207,7 @@
       }
     ],
     "cost": {
-      "value": 6
+      "value": 8
     },
     "standard": false,
     "extended": true,
@@ -525,18 +525,22 @@
   {
     "uid": "URB0751",
     "name": "Modified R4-P Unit",
-    "limited": 1,
+    "limited": 0,
     "xws": "modifiedr4punit-legendsandrelics",
     "sides": [
       {
         "title": "Modified R4-P Unit",
         "type": "Astromech",
         "ability": "Before you execute a red maneuver, you may spend 1 [Charge]. If you do, while you execute that maneuver, reduce its difficulty.",
-        "image": "https://infinitearenas.com/xw2/images/upgrades/modifiedr4punit.png",
+        "image": "https://infinitearenas.com/xw2/images/upgrades/modifiedr4punit-legendsandrelics.png",
         "slots": [
           "Astromech"
         ],
-        "artwork": "https://infinitearenas.com/xw2/images/artwork/upgrades/modifiedr4punit.png"
+        "charges": {
+          "value": 1,
+          "recovers": 0
+        },
+        "artwork": "https://infinitearenas.com/xw2/images/artwork/upgrades/modifiedr4punit-legendsandrelics.png"
       }
     ],
     "cost": {
@@ -599,12 +603,25 @@
       {
         "title": "R7-T1",
         "type": "Astromech",
-        "ability": "While you perform a white [Barrel Roll] or [Boost] action, you may spend 1 [Charge]. If you do, treat the action as red and use a speed 2 template while performing the action.",
+        "text": "R7-T1, nicknamed Artee, served as Luke Skywalker's in-flight astromech droid when the Jedi Master borrowed an E-wing escort starfighter from the New Republic Defense Force for a brief time during the Black Fleet Crisis.",
         "slots": [
           "Astromech"
         ],
         "image": "https://infinitearenas.com/xw2/images/upgrades/r7t1-legendsandrelics.png",
-        "artwork": "https://infinitearenas.com/xw2/images/artwork/upgrades/r7t1-legendsandrelics.png"
+        "artwork": "https://infinitearenas.com/xw2/images/artwork/upgrades/r7t1-legendsandrelics.png",
+        "grants": [
+          {
+            "type": "action",
+            "value": {
+              "type": "Lock",
+              "difficulty": "White",
+              "linked": {
+                "type": "Boost",
+                "difficulty": "Red"
+              }
+            }
+          }
+        ]
       }
     ],
     "restrictions": [
@@ -612,12 +629,10 @@
         "sizes": [
           "Small"
         ],
-        "action": [
-          {
-            "type": "Target Lock",
-            "difficulty": "White"
-          }
-        ],
+        "action": {
+          "type": "Lock",
+          "difficulty": "White"
+        },
         "factions": [
           "rebelalliance",
           "resistance"
@@ -636,7 +651,7 @@
     "uid": "UGN0754",
     "name": "Unhinged Astromech",
     "xws": "unhingedastromech-legendsandrelics",
-    "limited": 1,
+    "limited": 0,
     "sides": [
       {
         "title": "Unhinged Astromech",
@@ -645,13 +660,12 @@
         "slots": [
           "Astromech"
         ],
-        "image": "https://infinitearenas.com/xw2/images/upgrades/r7t1-legendsandrelics.png",
-        "artwork": "https://infinitearenas.com/xw2/images/artwork/upgrades/r7t1-legendsandrelics.png"
+        "image": "https://infinitearenas.com/xw2/images/upgrades/unhingedastromech-legendsandrelics.png",
+        "artwork": "https://infinitearenas.com/xw2/images/artwork/upgrades/unhingedastromech-legendsandrelics.png"
       }
     ],
-    "restrictions": [],
     "cost": {
-      "value": 3
+      "value": 4
     },
     "standard": true,
     "extended": true,
@@ -667,7 +681,7 @@
       {
         "title": "Flight-Assist Astromech",
         "type": "Astromech",
-        "ability": "While you perform a white [Barrel Roll] or [Boost] action, you may spend 1 [Charge]. If you do, treat the action as red and use a speed 2 template while performing the action.",
+        "ability": "While you perform a white [Barrel Roll] or white [Boost] action, you may spend 1 [Charge]. If you do, treat the action as red, and use a speed 2 template while performing the action.",
         "slots": [
           "Astromech"
         ],
@@ -787,7 +801,7 @@
       }
     ],
     "cost": {
-      "value": 7
+      "value": 9
     },
     "standard": false,
     "extended": true,
@@ -937,7 +951,7 @@
       }
     ],
     "cost": {
-      "value": 8
+      "value": 10
     },
     "standard": true,
     "extended": true,

@@ -76,8 +76,8 @@
       "caption": "Red Baron",
       "initiative": 6,
       "limited": 1,
-      "cost": 13,
-      "loadout": 14,
+      "cost": 14,
+      "loadout": 18,
       "xws": "majorvonreg",
       "ability": "During the System Phase, you may choose 1 enemy ship in your [Bullseye Arc]. That ship gains 1 deplete or strain token of your choice.",
       "shipAbility": {
@@ -142,7 +142,7 @@
       "caption": "Dying Flame",
       "initiative": 4,
       "limited": 1,
-      "cost": 10,
+      "cost": 11,
       "loadout": 10,
       "xws": "ember",
       "ability": "While you perform an attack, if there is a damaged ship friendly to the defender at range 0-1 of the defender, the defender cannot spend focus or calculate tokens.",
@@ -174,7 +174,7 @@
       "initiative": 3,
       "limited": 0,
       "cost": 9,
-      "loadout": 5,
+      "loadout": 3,
       "xws": "firstorderprovocateur",
       "text": "Major Vonreg's vision guided the enhancement of proven designs while engineering this one-of-a-kind precise and lethal craft from Sienar-Jaemus Fleet Systems.",
       "shipAbility": {

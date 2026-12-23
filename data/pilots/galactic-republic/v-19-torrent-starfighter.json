@@ -76,7 +76,7 @@
       "standard": true,
       "extended": true,
       "cost": 7,
-      "loadout": 7,
+      "loadout": 9,
       "slots": [
         "Missile",
         "Modification",
@@ -102,8 +102,8 @@
       "image": "https://infinitearenas.com/xw2/images/pilots/oddball.png",
       "standard": true,
       "extended": true,
-      "cost": 9,
-      "loadout": 16,
+      "cost": 8,
+      "loadout": 10,
       "slots": [
         "Missile",
         "Modification",
@@ -130,7 +130,7 @@
       "standard": true,
       "extended": true,
       "cost": 8,
-      "loadout": 12,
+      "loadout": 16,
       "slots": [
         "Missile",
         "Modification",
@@ -157,7 +157,7 @@
       "standard": true,
       "extended": true,
       "cost": 7,
-      "loadout": 7,
+      "loadout": 9,
       "slots": [
         "Missile",
         "Modification",
@@ -184,8 +184,9 @@
       "standard": true,
       "extended": true,
       "cost": 8,
-      "loadout": 8,
+      "loadout": 12,
       "slots": [
+        "Missile",
         "Missile",
         "Modification",
         "Modification"
@@ -208,8 +209,8 @@
       "image": "https://infinitearenas.com/xw2/images/pilots/bluesquadronprotector.png",
       "standard": true,
       "extended": true,
-      "cost": 9,
-      "loadout": 12,
+      "cost": 7,
+      "loadout": 10,
       "slots": [
         "Missile",
         "Missile",
@@ -356,7 +357,7 @@
       "standard": true,
       "extended": true,
       "cost": 7,
-      "loadout": 7,
+      "loadout": 9,
       "slots": [
         "Missile",
         "Modification",

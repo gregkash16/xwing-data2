@@ -61,7 +61,7 @@
       "initiative": 3,
       "limited": 1,
       "cost": 8,
-      "loadout": 11,
+      "loadout": 12,
       "xws": "ahhav",
       "ability": "While you defend or perform an attack, if the enemy ship is a larger size than you, roll 1 additional die.",
       "shipAbility": {
